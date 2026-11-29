@@ -104,6 +104,8 @@ Entries run oldest to newest in 24-hour WIB (Asia/Jakarta). When an entry groups
 
 | 2026-11-29 22:11 WIB | Drum emoji site icon | Added a local SVG favicon displaying 🥁 to the app and HTML readme. Updated the product requirements and technical specification. |
 
+| 2026-11-29 22:13 WIB | Removed HTML readme app link | Removed the FreeKickTool navigation link and its separator from readme.html. |
+
 ## Unreleased proposals
 
 | Priority | Proposed change | Acceptance target |
