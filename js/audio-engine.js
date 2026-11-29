@@ -1,0 +1,385 @@
+// Audio synthesis, analysis, encoding, and Web Audio playback. No DOM or storage access.
+const noteNames = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+
+function noteLabel(midi) {
+  return `${noteNames[midi % 12]}${Math.floor(midi / 12) - 1}`;
+}
+
+function frequency(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function curveScale(shape) {
+  return 2 ** (shape * 3 / 100);
+}
+
+function curveExponent(vertical) {
+  return 2 ** (-vertical * 2 / 100);
+}
+
+function envelopeFall(progress, scale, exponent = 1) {
+  const level = Math.exp(-progress);
+  // Shift the fall earlier or later while keeping its starting level and exponential tail.
+  return (level / (level + (1 - level) / scale)) ** exponent;
+}
+
+function bellEqCoefficients(sampleRate, centerFrequency, q, gainDb) {
+  if (gainDb === 0) return null;
+  const hz = Math.min(centerFrequency, sampleRate * 0.45);
+  const omega = 2 * Math.PI * hz / sampleRate;
+  const amplitude = 10 ** (gainDb / 40);
+  const alpha = Math.sin(omega) / (2 * q);
+  const cosine = Math.cos(omega);
+  const a0 = 1 + alpha / amplitude;
+  return {
+    b0: (1 + alpha * amplitude) / a0,
+    b1: -2 * cosine / a0,
+    b2: (1 - alpha * amplitude) / a0,
+    a1: -2 * cosine / a0,
+    a2: (1 - alpha / amplitude) / a0
+  };
+}
+
+function generateSamples(parameters, sampleRate) {
+  const midi = parameters.key;
+  const duration = parameters.length / 1000;
+  const sampleCount = Math.max(1, Math.ceil(sampleRate * duration));
+  const samples = new Float32Array(sampleCount);
+  const base = frequency(midi);
+  const pitchRatio = Math.pow(2, parameters.pitchAmount / 12);
+  const pitchTime = Math.max(0.004, parameters.pitchTime / 1000);
+  const pitchScale = curveScale(parameters.pitchCurve);
+  const pitchExponent = curveExponent(parameters.pitchCurveVertical);
+  const bodyAttack = parameters.bodyAttack / 1000;
+  const bodyTime = Math.max(0.02, parameters.bodyDecay / 1000) / 5.5;
+  const bodyScale = curveScale(parameters.bodyCurve);
+  const bodyExponent = curveExponent(parameters.bodyCurveVertical);
+  const clickAttack = parameters.clickAttack / 1000;
+  const clickDecay = Math.max(0.001, parameters.clickDecay / 1000);
+  const clickFrequency = Math.min(sampleRate * 0.45, parameters.clickFrequency);
+  const clickWidth = parameters.clickWidth;
+  const clickGain = Math.pow(10, parameters.clickLevel / 20);
+  const outputGain = Math.pow(10, parameters.output / 20);
+  const driveAmount = parameters.drive;
+  const drive = 1 + driveAmount / 25;
+  const eq = bellEqCoefficients(sampleRate, parameters.eqFrequency, parameters.eqQ, parameters.eqGain);
+  let eqState1 = 0;
+  let eqState2 = 0;
+  const fadeOut = Math.min(duration, parameters.fadeOut / 1000);
+  const fadeStart = duration - fadeOut;
+  const widthRatio = Math.pow(2, clickWidth / 2);
+  const highPassCutoff = Math.max(20, clickFrequency / widthRatio);
+  const lowPassCutoff = Math.min(sampleRate * 0.45, clickFrequency * widthRatio);
+  const samplePeriod = 1 / sampleRate;
+  const highPassRC = 1 / (Math.PI * 2 * highPassCutoff);
+  const lowPassRC = 1 / (Math.PI * 2 * lowPassCutoff);
+  const highPassAlpha = highPassRC / (highPassRC + samplePeriod);
+  const lowPassAlpha = samplePeriod / (lowPassRC + samplePeriod);
+  let phase = 0;
+  let seed = 19;
+  let previousNoise = 0;
+  let highPassedNoise = 0;
+  let bandPassedNoise = 0;
+
+  for (let i = 0; i < sampleCount; i += 1) {
+    const t = i / sampleRate;
+    const sweep = envelopeFall(t / pitchTime, pitchScale, pitchExponent);
+    const hz = base * (1 + (pitchRatio - 1) * sweep);
+    phase += (Math.PI * 2 * hz) / sampleRate;
+
+    const bodyRise = bodyAttack > 0 && t < bodyAttack ? t / bodyAttack : 1;
+    const bodyElapsed = Math.max(0, t - bodyAttack);
+    const bodyEnvelope = bodyRise * envelopeFall(bodyElapsed / bodyTime, bodyScale, bodyExponent);
+    const body = Math.sin(phase) * bodyEnvelope;
+
+    seed = (seed * 16807) % 2147483647;
+    const noiseValue = (seed / 2147483647) * 2 - 1;
+    highPassedNoise = highPassAlpha * (highPassedNoise + noiseValue - previousNoise);
+    previousNoise = noiseValue;
+    bandPassedNoise += lowPassAlpha * (highPassedNoise - bandPassedNoise);
+    const clickRise = clickAttack > 0 && t < clickAttack ? t / clickAttack : 1;
+    const clickTime = Math.max(0, t - clickAttack);
+    const clickEnvelope = clickRise * Math.exp(-6 * clickTime / clickDecay);
+    const click = bandPassedNoise * 2 * clickGain * clickEnvelope;
+
+    const fadeGain = fadeOut > 0 && t > fadeStart ? Math.max(0, (duration - t) / fadeOut) : 1;
+    const mixed = body + click;
+    const saturated = driveAmount === 0 ? mixed : Math.tanh(mixed * drive) / Math.tanh(drive);
+    let toned = saturated;
+    if (eq) {
+      toned = eq.b0 * saturated + eqState1;
+      eqState1 = eq.b1 * saturated - eq.a1 * toned + eqState2;
+      eqState2 = eq.b2 * saturated - eq.a2 * toned;
+    }
+    samples[i] = Math.max(-1, Math.min(1, toned * outputGain * fadeGain));
+  }
+
+  return samples;
+}
+
+function detectPeakFrequency(samples, sampleRate) {
+  const fftSize = 4096;
+  const hopSize = fftSize / 2;
+  const binCount = fftSize / 2;
+  const powers = new Float64Array(binCount);
+  let peakAmplitude = 0;
+  for (const sample of samples) peakAmplitude = Math.max(peakAmplitude, Math.abs(sample));
+  if (peakAmplitude < 0.00001) return null;
+
+  for (let start = 0; start < samples.length; start += hopSize) {
+    const real = new Float64Array(fftSize);
+    const imaginary = new Float64Array(fftSize);
+    for (let i = 0; i < fftSize; i += 1) {
+      const window = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (fftSize - 1));
+      real[i] = (samples[start + i] || 0) * window;
+    }
+    fftInPlace(real, imaginary);
+    for (let bin = 0; bin < binCount; bin += 1) {
+      powers[bin] += real[bin] ** 2 + imaginary[bin] ** 2;
+    }
+  }
+
+  const binWidth = sampleRate / fftSize;
+  const firstBin = Math.max(1, Math.ceil(20 / binWidth));
+  const lastBin = Math.min(binCount - 2, Math.floor(20000 / binWidth));
+  let strongestBin = firstBin;
+  for (let bin = firstBin + 1; bin <= lastBin; bin += 1) {
+    if (powers[bin] > powers[strongestBin]) strongestBin = bin;
+  }
+  if (!(powers[strongestBin] > 0)) return null;
+
+  // Refine the strongest bin using its neighbors in log-power space.
+  let offset = 0;
+  if (strongestBin > firstBin && strongestBin < lastBin) {
+    const left = Math.log(Math.max(Number.MIN_VALUE, powers[strongestBin - 1]));
+    const center = Math.log(powers[strongestBin]);
+    const right = Math.log(Math.max(Number.MIN_VALUE, powers[strongestBin + 1]));
+    const curvature = left - 2 * center + right;
+    if (curvature < 0) offset = Math.max(-0.5, Math.min(0.5, (left - right) / (2 * curvature)));
+  }
+  return (strongestBin + offset) * binWidth;
+}
+
+function fftInPlace(real, imaginary) {
+  const size = real.length;
+  for (let i = 1, j = 0; i < size; i += 1) {
+    let bit = size >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      [real[i], real[j]] = [real[j], real[i]];
+      [imaginary[i], imaginary[j]] = [imaginary[j], imaginary[i]];
+    }
+  }
+
+  for (let length = 2; length <= size; length <<= 1) {
+    const angle = (-2 * Math.PI) / length;
+    const stepReal = Math.cos(angle);
+    const stepImaginary = Math.sin(angle);
+    for (let start = 0; start < size; start += length) {
+      let twiddleReal = 1;
+      let twiddleImaginary = 0;
+      for (let offset = 0; offset < length / 2; offset += 1) {
+        const even = start + offset;
+        const odd = even + length / 2;
+        const oddReal = real[odd] * twiddleReal - imaginary[odd] * twiddleImaginary;
+        const oddImaginary = real[odd] * twiddleImaginary + imaginary[odd] * twiddleReal;
+        real[odd] = real[even] - oddReal;
+        imaginary[odd] = imaginary[even] - oddImaginary;
+        real[even] += oddReal;
+        imaginary[even] += oddImaginary;
+        const nextReal = twiddleReal * stepReal - twiddleImaginary * stepImaginary;
+        twiddleImaginary = twiddleReal * stepImaginary + twiddleImaginary * stepReal;
+        twiddleReal = nextReal;
+      }
+    }
+  }
+}
+
+function writeAscii(view, offset, text) {
+  for (let i = 0; i < text.length; i += 1) view.setUint8(offset + i, text.charCodeAt(i));
+}
+
+function encodeWav24(samples, sampleRate) {
+  const bytesPerSample = 3;
+  const dataSize = samples.length * bytesPerSample;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+  writeAscii(view, 0, 'RIFF');
+  view.setUint32(4, 36 + dataSize, true);
+  writeAscii(view, 8, 'WAVE');
+  writeAscii(view, 12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * bytesPerSample, true);
+  view.setUint16(32, bytesPerSample, true);
+  view.setUint16(34, 24, true);
+  writeAscii(view, 36, 'data');
+  view.setUint32(40, dataSize, true);
+
+  let offset = 44;
+  for (const sample of samples) {
+    const clamped = Math.max(-1, Math.min(1, sample));
+    let value = Math.round(clamped < 0 ? clamped * 8388608 : clamped * 8388607);
+    if (value < 0) value += 16777216;
+    view.setUint8(offset, value & 255);
+    view.setUint8(offset + 1, (value >> 8) & 255);
+    view.setUint8(offset + 2, (value >> 16) & 255);
+    offset += 3;
+  }
+  return buffer;
+}
+
+function analyzeReferenceSpectrum(referenceData) {
+  const fftSize = 4096;
+  const hopSize = fftSize / 2;
+  const binCount = fftSize / 2;
+  const accumulatedPower = new Float64Array(binCount);
+  let frameCount = 0;
+
+  for (let start = 0; start < referenceData.samples.length; start += hopSize) {
+    const real = new Float64Array(fftSize);
+    const imaginary = new Float64Array(fftSize);
+    for (let i = 0; i < fftSize; i += 1) {
+      const sampleIndex = start + i;
+      const sample = sampleIndex < referenceData.samples.length ? referenceData.samples[sampleIndex] : 0;
+      const window = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (fftSize - 1));
+      real[i] = sample * window;
+    }
+    fftInPlace(real, imaginary);
+    for (let bin = 0; bin < binCount; bin += 1) {
+      accumulatedPower[bin] += real[bin] * real[bin] + imaginary[bin] * imaginary[bin];
+    }
+    frameCount += 1;
+  }
+
+  const minimumFrequency = 20;
+  const maximumFrequency = 20000;
+  const nyquist = referenceData.sampleRate / 2;
+  const levels = new Float64Array(320);
+  const points = 320;
+  const binWidth = referenceData.sampleRate / fftSize;
+
+  for (let i = 0; i < points; i += 1) {
+    const ratio = i / (points - 1);
+    const hz = minimumFrequency * Math.pow(maximumFrequency / minimumFrequency, ratio);
+    const bin = Math.min(binCount - 1, Math.round(hz / binWidth));
+    const averagePower = hz <= nyquist ? accumulatedPower[bin] / Math.max(1, frameCount) : 0;
+    const amplitude = (4 * Math.sqrt(averagePower)) / fftSize;
+    const decibels = 20 * Math.log10(Math.max(0.00001, amplitude));
+    const normalized = Math.max(0, Math.min(1, (decibels + 100) / 90));
+    levels[i] = normalized;
+  }
+  return levels;
+}
+
+
+export class AudioEngine {
+  constructor({ createContext = () => new AudioContext() } = {}) {
+    this.createContext = createContext;
+    this.context = null;
+    this.activeSource = null;
+    this.referenceSource = null;
+    this.analyser = null;
+    this.spectrumData = null;
+  }
+
+  getContext() {
+    return this.context ||= this.createContext();
+  }
+
+  async resume() {
+    const context = this.getContext();
+    if (context.state === 'suspended') await context.resume();
+    return context;
+  }
+
+  stopKick() {
+    if (this.activeSource) {
+      try { this.activeSource.stop(); } catch (_) {}
+      this.activeSource = null;
+    }
+  }
+
+  stopReference() {
+    if (this.referenceSource) {
+      try { this.referenceSource.stop(); } catch (_) {}
+      this.referenceSource = null;
+    }
+  }
+
+  async playKick(parameters) {
+    const context = await this.resume();
+    if (!this.analyser) {
+      this.analyser = context.createAnalyser();
+      this.analyser.fftSize = 4096;
+      this.analyser.minDecibels = -100;
+      this.analyser.maxDecibels = -10;
+      this.analyser.smoothingTimeConstant = 0.65;
+      this.analyser.connect(context.destination);
+      this.spectrumData = new Float32Array(this.analyser.frequencyBinCount);
+    }
+    this.stopKick();
+    const samples = generateSamples(parameters, context.sampleRate);
+    const buffer = context.createBuffer(1, samples.length, context.sampleRate);
+    buffer.copyToChannel(samples, 0);
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(this.analyser);
+    source.onended = () => { if (this.activeSource === source) this.activeSource = null; };
+    this.activeSource = source;
+    source.start();
+  }
+
+  readSpectrum() {
+    if (!this.analyser) return null;
+    this.analyser.getFloatFrequencyData(this.spectrumData);
+    return {
+      data: this.spectrumData,
+      sampleRate: this.context.sampleRate,
+      fftSize: this.analyser.fftSize,
+      minDecibels: this.analyser.minDecibels,
+      maxDecibels: this.analyser.maxDecibels
+    };
+  }
+
+  async loadReference(file) {
+    const context = this.getContext();
+    const encodedAudio = await file.arrayBuffer();
+    const buffer = await context.decodeAudioData(encodedAudio.slice(0));
+    const mono = new Float32Array(buffer.length);
+    for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
+      const channelData = buffer.getChannelData(channel);
+      for (let i = 0; i < mono.length; i += 1) mono[i] += channelData[i] / buffer.numberOfChannels;
+    }
+    let peak = 0;
+    for (const sample of mono) peak = Math.max(peak, Math.abs(sample));
+    if (peak < 0.000001) throw new Error('The selected reference is silent.');
+    let onset = 0;
+    while (onset < mono.length && Math.abs(mono[onset]) < peak * 0.01) onset += 1;
+    const maximumSamples = Math.round(buffer.sampleRate * 2);
+    return {
+      samples: mono.slice(onset, Math.min(mono.length, onset + maximumSamples)),
+      sampleRate: buffer.sampleRate
+    };
+  }
+
+  async playReference(reference) {
+    if (!reference) return;
+    const context = await this.resume();
+    this.stopReference();
+    const buffer = context.createBuffer(1, reference.samples.length, reference.sampleRate);
+    buffer.copyToChannel(reference.samples, 0);
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(context.destination);
+    source.onended = () => { if (this.referenceSource === source) this.referenceSource = null; };
+    this.referenceSource = source;
+    source.start();
+  }
+}
+
+export { noteLabel, frequency, curveScale, curveExponent, envelopeFall,
+  generateSamples, detectPeakFrequency, analyzeReferenceSpectrum, encodeWav24 };

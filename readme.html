@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FreeKickTool readme</title>
+  <style>
+    @font-face {
+      font-family: "TNR Bitmap";
+      src: url("./fonts/tnrbitmap.ttf") format("truetype");
+      font-display: swap;
+    }
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      padding: 16px;
+      max-width: 900px;
+      background: #000;
+      color: #fff;
+      font-family: "TNR Bitmap", "Times New Roman", serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    nav { margin-bottom: 24px; }
+    h1 { font-size: 36px; line-height: 1.2; }
+    h2 { margin-top: 32px; font-size: 24px; }
+    h3 { margin-top: 24px; font-size: 20px; }
+    a, a:visited { color: #8080ff; text-decoration: underline; }
+    a:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+    li + li { margin-top: 8px; }
+    code { font-family: monospace; font-size: 0.875em; }
+    p code, li code, td code { overflow-wrap: anywhere; }
+    pre { overflow-x: auto; line-height: 1.4; padding: 8px 0; }
+    .table-scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { padding: 8px; border: 1px solid #3a3a3a; text-align: left; vertical-align: top; }
+    th { color: #b8b8b8; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Guide navigation"><a href="./index.html">FreeKickTool</a> · <a href="./README.md">Markdown source</a></nav>
+  <main>
+    <h1>FreeKickTool</h1>
+
+    <p>A local browser tool for making electronic kick one-shots with a sine body and a filtered-noise click.</p>
+
+    <p>Serve this folder with a local HTTP server, or publish it to GitHub Pages. Everything runs in the browser; reference audio and presets are never uploaded.</p>
+
+    <p>The app’s lowercase readme link opens <a href="readme.html">readme.html</a>, a browser-readable copy of this guide, in a new tab. Keep both versions in sync when updating the guide.</p>
+
+    <h2>Run locally</h2>
+
+    <p>From the project folder, run:</p>
+
+    <pre><code>python3 -m http.server 8000 --bind 127.0.0.1</code></pre>
+
+    <p>Open <a href="http://localhost:8000/">http://localhost:8000/</a>. Stop the server with Ctrl+C. The app uses native JavaScript modules, so opening <code>index.html</code> directly through <code>file://</code> is not supported. Localhost use needs no internet connection once the project files are on your computer.</p>
+
+    <p><a href="ui_dummy.html">ui_dummy.html</a> remains the static UI testing mockup. <a href="ui-v1.html">ui-v1.html</a> opens the legacy single-column layout with the current functionality.</p>
+
+    <h2>GitHub Pages</h2>
+
+    <ol>
+    <li>Put the contents of this folder at the root of your GitHub repository and push them to the branch you want to publish, for example <code>main</code>.</li>
+    <li>In the repository’s <strong>Settings → Pages</strong>, select <strong>Deploy from a branch</strong>, choose that branch and <strong>/(root)</strong>, then save.</li>
+    <li>Open the site URL shown by GitHub Pages after deployment completes.</li>
+    </ol>
+
+    <p>The lowercase <a href="index.html">index.html</a> is the entry point. All CSS, module, font, and document URLs are relative, so the app supports a repository site at <code>https://&lt;owner&gt;.github.io/&lt;repository&gt;/</code> as well as a root site. <code>.nojekyll</code> keeps this a plain static deployment. No dependencies, build command, backend, API keys, or server-side audio processing are required. GitHub serves the application files; selected reference samples remain on the device.</p>
+
+    <p>Browser storage belongs to an origin, not a downloaded folder. Before moving from the old local-file version or another host/port/browser, use <strong>EXP</strong> to export the six-slot preset bank, then <strong>IMP</strong> on the new URL. Keep that JSON as a backup. The existing storage key and bank format are unchanged. Projects on the same GitHub Pages origin share that storage key.</p>
+
+    <h2>Code organization</h2>
+
+    <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Layer</th><th scope="col">Files</th><th scope="col">Responsibility</th></tr></thead>
+    <tbody>
+    <tr><td>UI</td><td><code>index.html</code>, <code>styles.css</code>, <code>js/ui.js</code></td><td>Layout, labels, tooltips, control interaction, SVG plots, file pickers, and downloads.</td></tr>
+    <tr><td>Audio engine</td><td><code>js/audio-engine.js</code></td><td>Synthesis, envelope math, FFT analysis, reference decoding, Web Audio playback, and WAV encoding.</td></tr>
+    <tr><td>Application logic</td><td><code>js/main.js</code>, <code>js/app.js</code>, <code>js/parameters.js</code></td><td>Startup, current settings, parameter contract, transport, reference state, six-slot presets, storage, and coordinating UI/audio.</td></tr>
+    </tbody></table></div>
+
+    <p>The audio engine accepts plain parameter objects and has no DOM or browser-storage dependencies. The application layer owns the current sound; UI edits report values back to it. Both envelope graphics and synthesis use the same curve math.</p>
+
+    <h2>Development checks</h2>
+
+    <p>With Node.js 18 or later installed, run <code>npm test</code>. No <code>npm install</code> is needed. The suite covers synthesis duration and bounds, WAV encoding, spectral peak detection, preset compatibility, playback routing, reference preparation, application workflows, and static entry points. Browser checks are still needed for visual layout and audible output.</p>
+
+    <h2>Using the instrument</h2>
+
+    <ul>
+    <li>Use the Key buttons to choose the body pitch from C1 to B1.</li>
+    <li>Shape the sine pitch and amplitude with the sliders and square curve handles. Drag handles horizontally and vertically, and double-click to reset their shapes.</li>
+    <li>Adjust the noise click and Tone controls. Drive at 0% bypasses saturation. Band EQ, Band Q, and Band gain shape a bell EQ after Drive.</li>
+    <li>Audition with Play or Space when the page has focus. Use BPM and Repeat to loop hits.</li>
+    <li>Load a local reference sample to hear it with the headphone button and compare its waveform, spectrum, and detected peak frequency. REF toggles its visuals and the X button unloads it. FKT independently toggles the generated kick’s visuals. Eye icons indicate visibility. Audio stays local.</li>
+    <li>Select a preset slot and use SAV to save or DEL to empty it. EXP and IMP export and import the complete six-slot bank.</li>
+    <li>Use Bounce .wav to download a mono 48 kHz, 24-bit WAV with the selected Length and a local timestamp in its name.</li>
+    </ul>
+
+    <p>Double-click a slider to restore its default. Double-click a numeric slider readout to type an exact value, then press Enter to apply it or Escape to cancel.</p>
+
+    <h2>Complete audio signal path</h2>
+
+    <h3>Generated kick</h3>
+
+    <pre><code>Key + Pitch Amount + Pitch Time + Pitch Curve
+                    |
+                    v
+              Sine oscillator
+                    |
+       Sine amplitude envelope
+       Attack + Decay + Curve
+                    |
+                    +-----------------------+
+                                            |
+White noise                                 |
+    |                                       |
+High-pass filter                            |
+    |                                       |
+Low-pass filter                             |
+Click freq. + Click width                    |
+    |                                       |
+Noise amplitude envelope                    |
+Attack + Decay                              |
+    |                                       |
+Click level                                 |
+    |                                       |
+    +-------------------------------------&gt; Sum
+                                            |
+                                          Drive
+                                            |
+                                         Bell EQ
+                               Band EQ + Band Q + Band gain
+                                            |
+                                       Output gain
+                                            |
+                                         Fade out
+                                            |
+                                  Clamp to full scale
+                                            |
+                              Mono one-shot at selected Length</code></pre>
+
+    <p>Key sets the sine’s destination frequency from C1 to B1. Amount determines how far above that frequency the oscillator starts, and Time and the two-axis pitch Curve shape its fall. Amount at 0 st holds the oscillator at the selected note. The sine amplitude envelope supplies a linear Attack followed by the shaped Decay. The body Curve changes the decay shape.</p>
+
+    <p>The click starts as repeatable white noise. Click freq. and Click width set the cutoffs of a high-pass followed by a low-pass filter, producing a broad band-pass response. Its own Attack, exponential Decay, and Click level scale the filtered noise before it joins the sine body.</p>
+
+    <p>Drive saturates the sum of both sources. At 0%, the saturation stage passes the signal through directly. Above 0%, it uses <code>tanh(signal × drive) / tanh(drive)</code>, where <code>drive = 1 + Drive / 25</code>.</p>
+
+    <p>The bell EQ follows Drive, so it can shape harmonics introduced by saturation. Band EQ chooses its center frequency, Band Q sets its width, and Band gain boosts or cuts the band. Band gain at 0 dB bypasses the EQ.</p>
+
+    <p>Output gain scales the complete sound in 0.1 dB steps. Fade out applies a linear fade at the end of Length, with its duration capped at Length. The final stage clamps samples to full scale, between −1 and +1. This clamp also applies when Drive is 0%, so gain or EQ boosts can still cause clipping. Length fixes the one-shot duration at 100–2,000 ms, including the fade.</p>
+
+    <h3>Audition, analysis, and WAV bounce</h3>
+
+    <p>All generated audio routes use the signal path above with a fresh oscillator phase, noise seed, and EQ state for each hit.</p>
+
+    <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Route</th><th scope="col">Source and processing</th><th scope="col">Destination</th></tr></thead>
+    <tbody>
+    <tr><td>Play, Space, and Repeat</td><td>Render a fresh mono one-shot at the browser AudioContext sample rate.</td><td>Audio buffer source → live spectrum analyzer → browser audio output.</td></tr>
+    <tr><td>Waveform and detected peak frequency</td><td>Render the current settings at 24 kHz.</td><td>Waveform plot and FreeKickTool frequency readout.</td></tr>
+    <tr><td>Bounce .wav</td><td>Render the current settings at 48 kHz.</td><td>Mono 24-bit PCM WAV download.</td></tr>
+    </tbody></table></div>
+
+    <p>Repeat triggers one hit per beat at the selected BPM. Each new generated hit stops the preceding generated hit, so a long tail can end at the next beat. The live analyzer displays the post-output signal, with peak hold restarted on each hit. The frequency readout measures the strongest peak in the whole sample’s averaged power spectrum. A louder harmonic determines the displayed frequency even when the fundamental is lower. Silent input displays “No peak detected”.</p>
+
+    <p>WAV bounce generates the complete selected Length independently of audition playback. It encodes the final samples as signed 24-bit PCM and adds the browser’s local <code>_yyyymmdd_hhmm</code> timestamp to the filename.</p>
+
+    <h3>Reference sample</h3>
+
+    <pre><code>Local audio file
+    |
+Browser audio decoder
+    |
+Average channels to mono
+    |
+Align onset at 1% of the sample peak
+    |
+Keep up to 2 seconds from the onset
+    |
+    +--&gt; Headphone button --&gt; Audio buffer source --&gt; Browser audio output
+    |
+    +--&gt; Reference waveform
+    |
+    +--&gt; Averaged spectrum
+    |
+    +--&gt; Strongest spectral peak --&gt; Reference frequency</code></pre>
+
+    <p>Reference playback uses the decoded sample rate and routes directly to browser output. Synth envelopes, Drive, bell EQ, Output gain, and Fade out apply to the generated kick. The headphone route plays the prepared reference at its retained sample level.</p>
+
+    <p>The reference spectrum averages power across Hann-windowed FFT frames. Its waveform shares a timeline with the generated waveform, using the longer duration of the two. Reference audio and overlays stay in browser memory for the session.</p>
+
+    <p>FKT and REF control visual visibility. They leave both audio routes active and independent. If both sources are played together, they mix at the browser audio destination. WAV bounce contains the generated kick.</p>
+
+    <h2>Project documents</h2>
+
+    <ul>
+    <li><a href="PRD.md">Product requirements</a></li>
+    <li><a href="TECHNICAL_SPEC.md">Technical specification</a></li>
+    <li><a href="CHANGELOG.md">Chronological changelog</a></li>
+    </ul>
+  </main>
+</body>
+</html>

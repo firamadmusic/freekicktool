@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FreeKickTool</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="plugin version-2" aria-label="FreeKickTool kick synthesizer">
+    <header class="topbar">
+      <h1 class="name">FreeKickTool</h1>
+      <p class="subheader">An open source no-nonsense kick generator tool. It’s made of sine and noise, with some controls and handy referencing tools.</p>
+    </header>
+
+    <div class="controls">
+      <section class="section section-preview" aria-label="Waveform preview">
+        <svg class="waveform" viewBox="0 0 640 150" preserveAspectRatio="none" role="img" aria-label="Preview of the generated kick waveform">
+          <path class="waveform-reference" id="waveform-reference" d=""></path>
+          <path class="waveform-line" id="waveform-path" d=""></path>
+        </svg>
+        <div class="spectrum-view">
+        <svg class="spectrum" viewBox="0 0 640 150" preserveAspectRatio="none" role="img" aria-label="Live logarithmic spectrum from 20 hertz to 20 kilohertz with peak hold">
+          <g id="spectrum-grid" aria-hidden="true"></g>
+          <path class="spectrum-reference" id="spectrum-reference" d=""></path>
+          <path class="spectrum-current" id="spectrum-current" d=""></path>
+          <path class="spectrum-peak" id="spectrum-peak" d=""></path>
+        </svg>
+          <div class="pitch-readouts">
+            <div class="pitch-readout" id="generated-pitch"></div>
+            <div class="pitch-readout" id="reference-pitch" hidden></div>
+          </div>
+        </div>
+        <div class="reference-controls" aria-label="Reference sample controls">
+          <button class="button" id="load-reference" type="button" data-help="Nothing is uploaded. Everything stays local in your browser.">Load reference</button>
+          <button class="button reference-play" id="clear-reference" type="button" aria-label="Clear reference" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></button>
+          <button class="button reference-play" id="play-reference" type="button" aria-label="Play reference" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8a6 6 0 0 1 12 0v4a2 2 0 0 1-2 2h-1V8h3M2 8h3v6H4a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="miter"></path></svg></button>
+          <button class="button visibility-toggle" id="toggle-generated" type="button" aria-pressed="true" aria-label="Hide FreeKickTool visuals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><g class="eye-open"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></g><g class="eye-closed"><path d="m3 3 18 18M9 5.5A12 12 0 0 1 12 5c6.5 0 10 7 10 7a19 19 0 0 1-3 4M6 6a22 22 0 0 0-4 6s3.5 7 10 7c2 0 3.7-.6 5-1.5M10 10a3 3 0 0 0 4 4"></path></g></svg><span>FKT</span></button>
+          <button class="button visibility-toggle" id="toggle-reference" type="button" aria-pressed="true" aria-label="Hide reference visuals" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><g class="eye-open"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></g><g class="eye-closed"><path d="m3 3 18 18M9 5.5A12 12 0 0 1 12 5c6.5 0 10 7 10 7a19 19 0 0 1-3 4M6 6a22 22 0 0 0-4 6s3.5 7 10 7c2 0 3.7-.6 5-1.5M10 10a3 3 0 0 0 4 4"></path></g></svg><span>REF</span></button>
+          <input class="reference-file" id="reference-file" type="file" accept="audio/wav,audio/*">
+        </div>
+        <div class="transport" aria-label="Playback controls">
+          <button class="button button-primary button-play" id="play" type="button" aria-label="Play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5 10 6 3 10.5Z" fill="currentColor"></path></svg></button>
+          <label class="bpm-box" for="bpm"><span class="control-label" tabindex="0" data-help="Sets the loop tempo. More shortens the time between kicks; less leaves more time between kicks.">BPM</span><input id="bpm" type="number" min="30" max="300" value="120" inputmode="numeric"></label>
+          <button class="button loop-button" id="loop" type="button" aria-label="Loop at BPM" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="m16 3 4 4-4 4M20 7H7a4 4 0 0 0-4 4m5 10-4-4 4-4M4 17h13a4 4 0 0 0 4-4"></path></svg></button>
+          <button class="button" id="reset" type="button">Reset</button>
+        </div>
+        <section class="preset-bank" aria-label="Preset bank">
+          <div class="preset-slots" aria-label="Preset slots">
+            <button class="button preset-slot" type="button" data-preset-slot="0" aria-pressed="true">1</button>
+            <button class="button preset-slot" type="button" data-preset-slot="1" aria-pressed="false">2</button>
+            <button class="button preset-slot" type="button" data-preset-slot="2" aria-pressed="false">3</button>
+            <button class="button preset-slot" type="button" data-preset-slot="3" aria-pressed="false">4</button>
+            <button class="button preset-slot" type="button" data-preset-slot="4" aria-pressed="false">5</button>
+            <button class="button preset-slot" type="button" data-preset-slot="5" aria-pressed="false">6</button>
+          </div>
+          <div class="preset-actions">
+            <button class="button" id="save-preset" type="button" data-help="Stores the current kick settings in the selected preset slot. Existing values in that slot are replaced.">SAV</button>
+            <button class="button" id="clear-preset" type="button" data-help="Clears the selected preset slot. The current kick settings remain unchanged.">DEL</button>
+            <button class="button" id="export-presets" type="button" data-help="Downloads all six preset slots together in one FreeKickTool JSON file.">EXP</button>
+            <button class="button" id="import-presets" type="button" data-help="Imports six preset slots from a FreeKickTool JSON file and replaces the locally stored preset bank.">IMP</button>
+            <input class="preset-file" id="preset-file" type="file" accept="application/json,.json">
+          </div>
+        </section>
+      </section>
+
+      <div class="lower-controls">
+      <section class="section" aria-labelledby="pitch-title">
+        <h2 class="section-title" id="pitch-title"><span>Sine pitch envelope</span></h2>
+        <div class="key-control">
+          <div class="control-label key-control-label" id="key-title" tabindex="0" data-help="Sets the kick’s fixed final pitch. Higher values make the body sound higher and tighter; lower values make it deeper.">Key</div>
+          <div class="key-row">
+            <button class="stepper" id="key-down" type="button" aria-label="Lower key">−</button>
+            <output class="key-value" id="key-name">E1</output>
+            <button class="stepper" id="key-up" type="button" aria-label="Raise key">+</button>
+            <output class="frequency" id="key-frequency">41.2 Hz</output>
+          </div>
+        </div>
+        <div class="range-row">
+          <div class="label-row"><label class="control-label" for="pitch-amount" tabindex="0" data-help="Sets how far above the selected Key the sine oscillator starts. More creates a stronger downward pitch drop and harder punch; less gives a rounder, steadier tone.">Amount</label><output>+24 st</output></div>
+          <input id="pitch-amount" type="range" min="0" max="48" value="24">
+        </div>
+        <div class="range-row">
+          <div class="label-row"><label class="control-label" for="pitch-time" tabindex="0" data-help="Sets how long the sine oscillator takes to fall to the selected Key. More gives a longer audible glide; less creates a faster snap.">Time</label><output>45 ms</output></div>
+          <input id="pitch-time" type="range" min="1" max="250" value="45">
+        </div>
+        <div class="range-row">
+          <div class="label-row"><span class="control-label" tabindex="0" data-help="Drag the square horizontally and vertically to bend the pitch drop. Left or down brings the drop forward. Right or up holds it higher for longer. Double-click to reset both directions.">Curve</span></div>
+          <svg class="envelope-curve" id="pitch-curve" viewBox="0 0 96 96" tabindex="0" role="slider" aria-label="Sine pitch curve shape" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-description="Drag in both directions. Arrow keys adjust each axis. Double-click or press Enter to reset both axes.">
+            <path></path><rect width="10" height="10"></rect>
+          </svg>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="body-title">
+        <h2 class="section-title" id="body-title"><span>Sine amplitude envelope</span></h2>
+        <div class="range-row">
+          <div class="label-row"><label class="control-label" for="body-attack" tabindex="0" data-help="Sets how quickly the sine body reaches full level. More softens and delays the low body; less makes it begin immediately.">Attack</label><output>1 ms</output></div>
+          <input id="body-attack" type="range" min="0" max="100" value="1">
+        </div>
+        <div class="range-row">
+          <div class="label-row"><label class="control-label" for="body-decay" tabindex="0" data-help="Sets how long the sine body rings out. More produces a longer, boomier tail; less produces a shorter, tighter kick.">Decay</label><output>500 ms</output></div>
+          <input id="body-decay" type="range" min="20" max="2000" value="500">
+        </div>
+        <div class="range-row">
+          <div class="label-row"><span class="control-label" tabindex="0" data-help="Drag the square horizontally and vertically to bend the decay. Left or down fades sooner. Right or up keeps more level for longer. Double-click to reset both directions.">Curve</span></div>
+          <svg class="envelope-curve" id="body-curve" viewBox="0 0 96 96" tabindex="0" role="slider" aria-label="Sine amplitude decay curve shape" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-description="Drag in both directions. Arrow keys adjust each axis. Double-click or press Enter to reset both axes.">
+            <path></path><rect width="10" height="10"></rect>
+          </svg>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="click-title">
+        <h2 class="section-title" id="click-title"><span>Noise amplitude envelope</span></h2>
+        <div class="range-row click-frequency-row">
+          <div class="label-row"><label class="control-label" for="click-frequency" tabindex="0" data-help="Sets the center frequency of the noise band-pass filter. More produces a brighter, sharper click; less produces a darker, lower knock.">Click freq.</label><output>3500 Hz</output></div>
+          <input id="click-frequency" type="range" min="300" max="10000" step="100" value="3500">
+        </div>
+        <div class="range-row">
+          <div class="label-row"><label class="control-label" for="click-width" tabindex="0" data-help="Sets the width of the noise band around Click freq. More lets through a broader, noisier click; less produces a narrower, more focused click.">Click width</label><output>1 oct</output></div>
+          <input id="click-width" type="range" min="0.25" max="4" step="0.25" value="1">
+        </div>
+        <div class="range-row click-level-row">
+          <div class="label-row"><label class="control-label" for="click-level" tabindex="0" data-help="Sets the volume of the noise click. More makes the attack brighter and more obvious; less makes the kick smoother and more body-focused.">Click level</label><output>−32 dB</output></div>
+          <input id="click-level" type="range" min="-60" max="0" value="-32">
+        </div>
+        <div class="range-row">
+          <div class="label-row"><label class="control-label" for="click-attack" tabindex="0" data-help="Sets how quickly the noise click reaches full level. More gives a softer, slower onset; less gives an immediate, sharper click.">Attack</label><output>1 ms</output></div>
+          <input id="click-attack" type="range" min="0" max="50" value="1">
+        </div>
+        <div class="range-row">
+          <div class="label-row"><label class="control-label" for="click-decay" tabindex="0" data-help="Sets how long the noise click lasts. More creates a longer hiss or snap; less creates a very short tick.">Decay</label><output>25 ms</output></div>
+          <input id="click-decay" type="range" min="1" max="250" value="25">
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="tone-title">
+        <h2 class="section-title" id="tone-title"><span>Tone</span></h2>
+          <div class="range-row">
+            <div class="label-row"><label class="control-label" for="drive" tabindex="0" data-help="At 0%, saturation is bypassed. Above 0%, applies tanh((body + click) × drive) ÷ tanh(drive), where drive = 1 + value ÷ 25. More adds harmonics, density, and aggression.">Drive</label><output>20%</output></div>
+            <input id="drive" type="range" min="0" max="100" value="20">
+          </div>
+          <div class="range-row">
+            <div class="label-row"><label class="control-label" for="eq-frequency" tabindex="0" data-help="Sets the center frequency of the bell EQ after Drive, from 20 to 1000 Hz. Lower values target the sub and body. Higher values target upper harmonics.">Band EQ</label><output>120 Hz</output></div>
+            <input id="eq-frequency" type="range" min="20" max="1000" step="1" value="120">
+          </div>
+          <div class="range-row">
+            <div class="label-row"><label class="control-label" for="eq-q" tabindex="0" data-help="Sets the bell EQ width. Higher Q targets a narrower frequency band. Lower Q shapes a wider band.">Band Q</label><output>2</output></div>
+            <input id="eq-q" type="range" min="0.1" max="10" step="0.1" value="2">
+          </div>
+          <div class="range-row">
+            <div class="label-row"><label class="control-label" for="eq-gain" tabindex="0" data-help="Boosts or cuts the band around the Band EQ frequency after Drive. Positive values boost it, negative values cut it, and 0 dB bypasses the EQ.">Band gain</label><output>0 dB</output></div>
+            <input id="eq-gain" type="range" min="-6" max="6" step="0.1" value="0">
+          </div>
+      </section>
+
+      <section class="section section-master" aria-labelledby="output-title">
+        <h2 class="section-title" id="output-title"><span>Output</span></h2>
+        <div class="master-row">
+          <div class="range-row">
+            <div class="label-row"><label class="control-label" for="output" tabindex="0" data-help="Sets the final playback and export level in 0.1 dB steps. More is louder and may approach clipping; less gives more headroom.">Output gain</label><output>0.0 dB</output></div>
+            <input id="output" type="range" min="-36" max="6" step="0.1" value="0">
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-export" aria-labelledby="export-title">
+        <h2 class="section-title" id="export-title">Export</h2>
+        <div class="master-row">
+          <div class="range-row">
+            <div class="label-row"><label class="control-label" for="length" tabindex="0" data-help="Sets the exact duration used for playback and the exported WAV. More keeps a longer tail; less ends the sound earlier.">Length</label><output>600 ms</output></div>
+            <input id="length" type="range" min="100" max="2000" value="600">
+          </div>
+          <div class="range-row">
+            <div class="label-row"><label class="control-label" for="fade-out" tabindex="0" data-help="Applies a linear fade at the end of Length. More gives a longer, smoother ending; less preserves more tail, while zero can end abruptly.">Fade out</label><output>10 ms</output></div>
+            <input id="fade-out" type="range" min="0" max="200" value="10">
+          </div>
+          <button class="button button-primary button-export" id="export-wav" type="button">Export .wav</button>
+        </div>
+      </section>
+      </div>
+
+    </div>
+    <a class="readme-link" href="readme.html" target="_blank" rel="noopener noreferrer">readme</a>
+  </main>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

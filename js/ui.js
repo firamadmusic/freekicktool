@@ -1,0 +1,523 @@
+import { defaults } from './parameters.js';
+import { frequency, noteLabel, curveScale, curveExponent, envelopeFall } from './audio-engine.js';
+
+// DOM, layout, control interactions, and SVG presentation only.
+export function createUI(actions) {
+  const root = document.querySelector('.plugin');
+  if (new URLSearchParams(window.location.search).get('version') === '1') {
+    root.classList.remove('version-2');
+  } else {
+    const clickSection = document.querySelector('[aria-labelledby="click-title"]');
+    clickSection.insertBefore(document.querySelector('.click-level-row'), document.querySelector('.click-frequency-row'));
+    const outputControls = document.querySelector('.section-master .master-row');
+    const exportSection = document.querySelector('.section-export');
+    exportSection.querySelectorAll('.range-row').forEach((control) => outputControls.append(control));
+    const bounceButton = exportSection.querySelector('.button-export');
+    bounceButton.textContent = 'Bounce .wav';
+    outputControls.append(bounceButton);
+    exportSection.remove();
+    document.querySelectorAll('.waveform, .spectrum').forEach((visual) => {
+      visual.setAttribute('preserveAspectRatio', 'none');
+    });
+  }
+  const key = { value: 28, min: 24, max: 35 };
+  const keyName = document.getElementById('key-name');
+  const keyFrequency = document.getElementById('key-frequency');
+  const waveformPath = document.getElementById('waveform-path');
+  const waveformReferencePath = document.getElementById('waveform-reference');
+  const spectrumGrid = document.getElementById('spectrum-grid');
+  const spectrumReferencePath = document.getElementById('spectrum-reference');
+  const spectrumCurrentPath = document.getElementById('spectrum-current');
+  const spectrumPeakPath = document.getElementById('spectrum-peak');
+  const generatedPitchReadout = document.getElementById('generated-pitch');
+  const referencePitchReadout = document.getElementById('reference-pitch');
+  const playButton = document.getElementById('play');
+  const bpmInput = document.getElementById('bpm');
+  const loopButton = document.getElementById('loop');
+  const exportButton = document.getElementById('export-wav');
+  const presetButtons = [...document.querySelectorAll('[data-preset-slot]')];
+  const savePresetButton = document.getElementById('save-preset');
+  const clearPresetButton = document.getElementById('clear-preset');
+  const exportPresetsButton = document.getElementById('export-presets');
+  const importPresetsButton = document.getElementById('import-presets');
+  const presetFileInput = document.getElementById('preset-file');
+  const loadReferenceButton = document.getElementById('load-reference');
+  const playReferenceButton = document.getElementById('play-reference');
+  const clearReferenceButton = document.getElementById('clear-reference');
+  const toggleReferenceButton = document.getElementById('toggle-reference');
+  const toggleGeneratedButton = document.getElementById('toggle-generated');
+  const referenceFileInput = document.getElementById('reference-file');
+  const fields = {
+    pitchAmount: document.getElementById('pitch-amount'),
+    pitchTime: document.getElementById('pitch-time'),
+    bodyAttack: document.getElementById('body-attack'),
+    bodyDecay: document.getElementById('body-decay'),
+    clickFrequency: document.getElementById('click-frequency'),
+    clickWidth: document.getElementById('click-width'),
+    clickLevel: document.getElementById('click-level'),
+    clickAttack: document.getElementById('click-attack'),
+    clickDecay: document.getElementById('click-decay'),
+    drive: document.getElementById('drive'),
+    eqFrequency: document.getElementById('eq-frequency'),
+    eqQ: document.getElementById('eq-q'),
+    eqGain: document.getElementById('eq-gain'),
+    output: document.getElementById('output'),
+    length: document.getElementById('length'),
+    fadeOut: document.getElementById('fade-out')
+  };
+
+  const envelopeCurves = {
+    pitchCurve: document.getElementById('pitch-curve'),
+    bodyCurve: document.getElementById('body-curve')
+  };
+  const envelopeShapes = { pitchCurve: 0, bodyCurve: 0, pitchCurveVertical: 0, bodyCurveVertical: 0 };
+  const curvePlotStart = 7;
+  const curvePlotSize = 82;
+
+  let referenceData = null;
+  const spectrumPeaks = new Float32Array(320);
+  function render() { actions.change(captureParameters()); }
+  function captureParameters() {
+    return { key: Number(key.value), ...envelopeShapes,
+      ...Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, Number(field.value)])) };
+  }
+  function setParameters(parameters) {
+    key.value = parameters.key;
+    Object.entries(fields).forEach(([name, field]) => { field.value = String(parameters[name]); });
+    Object.keys(envelopeShapes).forEach((name) => { envelopeShapes[name] = parameters[name]; });
+  }
+  function setOutput(input, value, unit, prefix = '') {
+    input.previousElementSibling.querySelector('output').textContent = `${prefix}${value}${unit}`;
+  }
+
+  function updateRangeProgress(input) {
+    const minimum = Number(input.min);
+    const maximum = Number(input.max);
+    const progress = ((Number(input.value) - minimum) / (maximum - minimum)) * 100;
+    input.style.setProperty('--range-progress', `${progress}%`);
+  }
+
+  function pitchTimeConstant() {
+    return Math.max(0.004, Number(fields.pitchTime.value) / 1000);
+  }
+
+  function bodyTimeConstant() {
+    return Math.max(0.02, Number(fields.bodyDecay.value) / 1000) / 5.5;
+  }
+
+  function curveGeometry(name) {
+    const isPitch = name === 'pitchCurve';
+    const attack = isPitch ? 0 : Number(fields.bodyAttack.value) / 1000;
+    const timeConstant = isPitch ? pitchTimeConstant() : bodyTimeConstant();
+    const duration = attack + 5.5 * timeConstant;
+    return {
+      attackWidth: curvePlotSize * attack / duration,
+      timeConstantWidth: curvePlotSize * timeConstant / duration,
+      hasSweep: !isPitch || Number(fields.pitchAmount.value) > 0
+    };
+  }
+
+  // Horizontal position uses the base fall's 25% point. Vertical shaping moves its level.
+  function curveHandleProgress(scale) {
+    return Math.log1p(3 * scale);
+  }
+
+  function renderEnvelopeCurves() {
+    Object.entries(envelopeCurves).forEach(([name, graph]) => {
+      const shape = envelopeShapes[name];
+      const scale = curveScale(shape);
+      const vertical = envelopeShapes[name + 'Vertical'];
+      const exponent = curveExponent(vertical);
+      const { attackWidth, timeConstantWidth, hasSweep } = curveGeometry(name);
+      const bottom = curvePlotStart + curvePlotSize;
+      const startX = curvePlotStart + attackWidth;
+      const commands = attackWidth > 0 ? [`M${curvePlotStart} ${bottom}`] : [];
+
+      for (let i = 0; i <= 48; i += 1) {
+        const offset = (curvePlotSize - attackWidth) * i / 48;
+        const level = hasSweep ? envelopeFall(offset / timeConstantWidth, scale, exponent) : 0;
+        const x = startX + offset;
+        const y = bottom - curvePlotSize * level;
+        commands.push(`${commands.length ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`);
+      }
+
+      const handle = graph.querySelector('rect');
+      const handleX = startX + timeConstantWidth * curveHandleProgress(scale);
+      const handleY = bottom - (hasSweep ? curvePlotSize * 0.25 ** exponent : 0);
+      handle.setAttribute('x', String(handleX - 5));
+      handle.setAttribute('y', String(handleY - 5));
+      graph.querySelector('path').setAttribute('d', commands.join(' '));
+      graph.setAttribute('aria-valuenow', String(shape));
+      graph.setAttribute('aria-valuetext', `Horizontal ${shape}, vertical ${vertical}`);
+    });
+  }
+
+  function bindEnvelopeCurve(name, graph) {
+    let drag = null;
+
+    const verticalName = name + 'Vertical';
+
+    function setShape(value, verticalValue = envelopeShapes[verticalName]) {
+      const shape = Math.round(Math.max(-100, Math.min(100, value)));
+      const vertical = Math.round(Math.max(-100, Math.min(100, verticalValue)));
+      if (envelopeShapes[name] === shape && envelopeShapes[verticalName] === vertical) return;
+      envelopeShapes[name] = shape;
+      envelopeShapes[verticalName] = vertical;
+      render();
+    }
+
+    graph.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || drag) return;
+      graph.focus({ preventScroll: true });
+      graph.setPointerCapture(event.pointerId);
+      drag = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        startShape: envelopeShapes[name],
+        startVertical: envelopeShapes[verticalName]
+      };
+    });
+
+    graph.addEventListener('pointermove', (event) => {
+      if (drag?.pointerId !== event.pointerId) return;
+      setShape(
+        drag.startShape + (event.clientX - drag.startX) * 2,
+        drag.startVertical - (event.clientY - drag.startY) * 2
+      );
+    });
+
+    graph.addEventListener('lostpointercapture', (event) => {
+      if (drag?.pointerId === event.pointerId) drag = null;
+    });
+    graph.addEventListener('dblclick', () => setShape(0, 0));
+    graph.addEventListener('keydown', (event) => {
+      const shape = envelopeShapes[name];
+      const vertical = envelopeShapes[verticalName];
+      switch (event.key) {
+        case 'ArrowLeft': setShape(shape - 5); break;
+        case 'ArrowRight': setShape(shape + 5); break;
+        case 'ArrowDown': setShape(shape, vertical - 5); break;
+        case 'ArrowUp': setShape(shape, vertical + 5); break;
+        case 'Home': setShape(-100); break;
+        case 'End': setShape(100); break;
+        case 'Enter': setShape(0, 0); break;
+        default: return;
+      }
+      event.preventDefault();
+    });
+  }
+
+  function beginValueEdit(display, range) {
+    if (display.querySelector('.value-editor')) return;
+
+    const editor = document.createElement('input');
+    editor.type = 'number';
+    editor.className = 'value-editor';
+    editor.min = range.min;
+    editor.max = range.max;
+    editor.step = range.step || '1';
+    editor.value = range.value;
+    editor.setAttribute('aria-label', `Enter ${range.id} value`);
+    display.replaceChildren(editor);
+    editor.focus();
+    editor.select();
+
+    let finished = false;
+    const finish = (commit) => {
+      if (finished) return;
+      finished = true;
+
+      if (commit && editor.value.trim() !== '') {
+        const minimum = Number(range.min);
+        const maximum = Number(range.max);
+        const entered = Number(editor.value);
+
+        if (Number.isFinite(entered)) {
+          let nextValue = Math.min(maximum, Math.max(minimum, entered));
+          const step = range.step === 'any' ? null : Number(range.step || 1);
+          if (step && Number.isFinite(step)) {
+            nextValue = minimum + Math.round((nextValue - minimum) / step) * step;
+            nextValue = Math.min(maximum, Math.max(minimum, nextValue));
+            const precision = (String(step).split('.')[1] || '').length;
+            nextValue = Number(nextValue.toFixed(precision));
+          }
+          range.value = String(nextValue);
+        }
+      }
+
+      render();
+    };
+
+    editor.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        finish(true);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        finish(false);
+      }
+    });
+    editor.addEventListener('blur', () => finish(true));
+  }
+
+  function updatePresetButtons(presetBank, selectedPresetSlot) {
+    presetButtons.forEach((button, index) => {
+      const filled = presetBank.slots[index] !== null;
+      button.dataset.filled = String(filled);
+      button.setAttribute('aria-pressed', String(index === selectedPresetSlot));
+      button.setAttribute('aria-label', `Preset ${index + 1}, ${filled ? 'saved' : 'empty'}`);
+    });
+  }
+
+  function renderPreview(parameters, preview, reference, detectedFrequency) {
+    setParameters(parameters);
+    referenceData = reference;
+    renderEnvelopeCurves();
+    Object.values(fields).forEach(updateRangeProgress);
+    const midi = Number(key.value);
+    keyName.textContent = noteLabel(midi);
+    keyFrequency.textContent = `${frequency(midi).toFixed(1)} Hz`;
+    setOutput(fields.pitchAmount, fields.pitchAmount.value, ' st', '+');
+    setOutput(fields.pitchTime, fields.pitchTime.value, ' ms');
+    setOutput(fields.bodyAttack, fields.bodyAttack.value, ' ms');
+    setOutput(fields.bodyDecay, fields.bodyDecay.value, ' ms');
+    setOutput(fields.clickFrequency, fields.clickFrequency.value, ' Hz');
+    setOutput(fields.clickWidth, fields.clickWidth.value, ' oct');
+    setOutput(fields.clickLevel, fields.clickLevel.value, ' dB');
+    setOutput(fields.clickAttack, fields.clickAttack.value, ' ms');
+    setOutput(fields.clickDecay, fields.clickDecay.value, ' ms');
+    setOutput(fields.drive, fields.drive.value, '%');
+    setOutput(fields.eqFrequency, fields.eqFrequency.value, ' Hz');
+    setOutput(fields.eqQ, fields.eqQ.value, '');
+    setOutput(fields.eqGain, fields.eqGain.value, ' dB');
+    setOutput(fields.output, Number(fields.output.value).toFixed(1), ' dB');
+    setOutput(fields.length, fields.length.value, ' ms');
+    setOutput(fields.fadeOut, fields.fadeOut.value, ' ms');
+
+    const width = 640;
+    const height = 150;
+    const center = height / 2;
+    const points = 420;
+    const previewSampleRate = 24000;
+    generatedPitchReadout.textContent = pitchReadoutText('FreeKickTool', detectedFrequency);
+    const previewDuration = preview.length / previewSampleRate;
+    const referenceDuration = referenceData ? referenceData.samples.length / referenceData.sampleRate : 0;
+    const timelineDuration = Math.max(previewDuration, referenceDuration);
+    const path = [];
+    const referencePath = [];
+
+    for (let i = 0; i < points; i += 1) {
+      const ratio = i / (points - 1);
+      const time = ratio * timelineDuration;
+      const sampleIndex = Math.floor(time * previewSampleRate);
+      const sample = sampleIndex < preview.length ? preview[sampleIndex] : 0;
+      const x = ratio * width;
+      const y = center - sample * 58;
+      path.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`);
+
+      if (referenceData) {
+        const referenceIndex = Math.floor(time * referenceData.sampleRate);
+        const referenceSample = referenceIndex < referenceData.samples.length ? referenceData.samples[referenceIndex] : 0;
+        const referenceY = center - referenceSample * 58;
+        referencePath.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${referenceY.toFixed(2)}`);
+      }
+    }
+    waveformPath.setAttribute('d', path.join(' '));
+    waveformReferencePath.setAttribute('d', referencePath.join(' '));
+  }
+
+  function pitchReadoutText(source, hz) {
+    if (hz === null) return `${source} · No peak detected`;
+    return `${source} · ${hz.toFixed(1)} Hz`;
+  }
+
+  function setGeneratedVisibility(visible) {
+    waveformPath.style.display = visible ? '' : 'none';
+    spectrumCurrentPath.style.display = visible ? '' : 'none';
+    spectrumPeakPath.style.display = visible ? '' : 'none';
+    generatedPitchReadout.hidden = !visible;
+    toggleGeneratedButton.setAttribute('aria-pressed', String(visible));
+    toggleGeneratedButton.setAttribute('aria-label', `${visible ? 'Hide' : 'Show'} FreeKickTool visuals`);
+  }
+
+  function setReferenceVisibility(visible) {
+    waveformReferencePath.style.display = visible ? '' : 'none';
+    spectrumReferencePath.style.display = visible ? '' : 'none';
+    referencePitchReadout.hidden = !visible || !referenceData;
+    toggleReferenceButton.setAttribute('aria-pressed', String(visible));
+    toggleReferenceButton.setAttribute('aria-label', `${visible ? 'Hide' : 'Show'} reference overlays`);
+  }
+
+  function renderSpectrumGrid() {
+    const namespace = 'http://www.w3.org/2000/svg';
+    const width = 640;
+    const height = 150;
+    const minimumFrequency = 20;
+    const maximumFrequency = 20000;
+    const majorLabels = new Map([
+      [100, '100Hz'],
+      [1000, '1kHz'],
+      [10000, '10kHz']
+    ]);
+    const labels = [];
+    spectrumGrid.replaceChildren();
+
+    for (let exponent = 1; exponent <= 4; exponent += 1) {
+      for (let multiplier = 1; multiplier <= 9; multiplier += 1) {
+        const hz = multiplier * Math.pow(10, exponent);
+        if (hz < minimumFrequency || hz > maximumFrequency) continue;
+        const ratio = Math.log(hz / minimumFrequency) / Math.log(maximumFrequency / minimumFrequency);
+        const x = ratio * width;
+        const line = document.createElementNS(namespace, 'line');
+        line.setAttribute('x1', x.toFixed(2));
+        line.setAttribute('x2', x.toFixed(2));
+        line.setAttribute('y1', '0');
+        line.setAttribute('y2', String(height));
+        line.setAttribute('class', `spectrum-grid-line${majorLabels.has(hz) ? ' spectrum-grid-line-major' : ''}`);
+        spectrumGrid.append(line);
+
+        if (majorLabels.has(hz)) labels.push({ x, text: majorLabels.get(hz) });
+      }
+    }
+
+    labels.forEach(({ x, text }) => {
+      const label = document.createElementNS(namespace, 'text');
+      label.setAttribute('x', String(Math.min(width - 42, x + 7)));
+      label.setAttribute('y', '14');
+      label.setAttribute('class', 'spectrum-grid-label');
+      label.textContent = text;
+      spectrumGrid.append(label);
+    });
+  }
+
+  function drawSpectrum(snapshot) {
+    if (!snapshot) return;
+    const { data: spectrumData, sampleRate, fftSize, minDecibels, maxDecibels } = snapshot;
+    const width = 640;
+    const height = 150;
+    const minimumFrequency = 20;
+    const maximumFrequency = Math.min(20000, sampleRate / 2);
+    const binWidth = sampleRate / fftSize;
+    const currentPath = [];
+    const peakPath = [];
+
+    for (let i = 0; i < spectrumPeaks.length; i += 1) {
+      const ratio = i / (spectrumPeaks.length - 1);
+      const frequencyAtPoint = minimumFrequency * Math.pow(maximumFrequency / minimumFrequency, ratio);
+      const bin = Math.min(spectrumData.length - 1, Math.round(frequencyAtPoint / binWidth));
+      const decibels = Number.isFinite(spectrumData[bin]) ? spectrumData[bin] : minDecibels;
+      const normalized = Math.max(0, Math.min(1, (decibels - minDecibels) / (maxDecibels - minDecibels)));
+      spectrumPeaks[i] = Math.max(spectrumPeaks[i], normalized);
+      const x = ratio * width;
+      const currentY = height - normalized * height;
+      const peakY = height - spectrumPeaks[i] * height;
+      currentPath.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${currentY.toFixed(2)}`);
+      peakPath.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${peakY.toFixed(2)}`);
+    }
+
+    spectrumCurrentPath.setAttribute('d', currentPath.join(' '));
+    spectrumPeakPath.setAttribute('d', peakPath.join(' '));
+  }
+
+
+  function setReference(reference, detectedFrequency, levels) {
+    referenceData = reference;
+    referencePitchReadout.textContent = reference ? pitchReadoutText('Reference', detectedFrequency) : '';
+    [playReferenceButton, clearReferenceButton, toggleReferenceButton].forEach(button => { button.disabled = !reference; });
+    if (!reference) referenceFileInput.value = '';
+    const path = levels ? Array.from(levels, (level, i) =>
+      `${i ? 'L' : 'M'}${(i / (levels.length - 1) * 640).toFixed(2)} ${(150 - level * 150).toFixed(2)}`).join(' ') : '';
+    spectrumReferencePath.setAttribute('d', path);
+    setReferenceVisibility(true);
+  }
+
+  function download(contents, type, filename) {
+    const url = URL.createObjectURL(new Blob([contents], { type }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  Object.entries(envelopeCurves).forEach(([name, graph]) => bindEnvelopeCurve(name, graph));
+  root.addEventListener('input', (event) => {
+    if (event.target.matches('input[type="range"]')) render();
+  });
+  root.addEventListener('dblclick', (event) => {
+    const display = event.target.closest('.label-row output');
+    if (!display) return;
+    const range = display.closest('.range-row').querySelector('input[type="range"]');
+    beginValueEdit(display, range);
+  });
+  Object.entries(fields).forEach(([name, field]) => {
+    field.addEventListener('dblclick', () => {
+      field.value = defaults[name];
+      render();
+    });
+  });
+  presetButtons.forEach((button, index) => {
+    button.addEventListener('click', () => actions.selectPreset(index));
+  });
+  savePresetButton.addEventListener('click', actions.savePreset);
+  clearPresetButton.addEventListener('click', actions.clearPreset);
+  exportPresetsButton.addEventListener('click', actions.exportPresets);
+  importPresetsButton.addEventListener('click', () => {
+    presetFileInput.value = '';
+    presetFileInput.click();
+  });
+  presetFileInput.addEventListener('change', () => {
+    const [file] = presetFileInput.files;
+    if (file) actions.importPresets(file);
+  });
+  loadReferenceButton.addEventListener('click', () => {
+    referenceFileInput.value = '';
+    referenceFileInput.click();
+  });
+  referenceFileInput.addEventListener('change', () => {
+    const [file] = referenceFileInput.files;
+    if (file) actions.loadReference(file);
+  });
+  playReferenceButton.addEventListener('click', actions.playReference);
+  clearReferenceButton.addEventListener('click', actions.clearReference);
+  toggleReferenceButton.addEventListener('click', actions.toggleReference);
+  toggleGeneratedButton.addEventListener('click', actions.toggleGenerated);
+  playButton.addEventListener('click', actions.play);
+  loopButton.addEventListener('click', actions.toggleLoop);
+  bpmInput.addEventListener('input', () => {
+    actions.bpmChanged(Number(bpmInput.value));
+  });
+  bpmInput.addEventListener('change', () => {
+    bpmInput.value = Math.max(30, Math.min(300, Number(bpmInput.value) || defaults.bpm));
+    actions.bpmChanged(Number(bpmInput.value));
+  });
+  exportButton.addEventListener('click', actions.bounce);
+  window.addEventListener('keydown', (event) => {
+    if (event.code !== 'Space' || event.repeat) return;
+    if (event.target.closest('button, input')) return;
+    event.preventDefault();
+    actions.play();
+  });
+  document.getElementById('key-down').addEventListener('click', () => { key.value = Math.max(Number(key.min), Number(key.value) - 1); render(); });
+  document.getElementById('key-up').addEventListener('click', () => { key.value = Math.min(Number(key.max), Number(key.value) + 1); render(); });
+  document.getElementById('reset').addEventListener('click', actions.reset);
+
+  renderSpectrumGrid();
+  return {
+    render: renderPreview,
+    setReference,
+    setGeneratedVisibility,
+    setReferenceVisibility,
+    drawSpectrum,
+    resetPeaks: () => spectrumPeaks.fill(0),
+    updatePresets: updatePresetButtons,
+    setLoop: enabled => loopButton.setAttribute('aria-pressed', String(enabled)),
+    setBpm: bpm => { bpmInput.value = String(bpm); },
+    setReferenceLoading: loading => {
+      loadReferenceButton.disabled = loading;
+      loadReferenceButton.textContent = loading ? 'Loading…' : 'Load reference';
+    },
+    notify: message => window.alert(message),
+    download
+  };
+}
