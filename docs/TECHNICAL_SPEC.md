@@ -1,6 +1,10 @@
 # FreeKickTool Technical Specification
 
-The app is a build-free static ES-module application with three layers. [index.html](index.html) is the lowercase GitHub Pages entry point and loads [styles.css](styles.css) and [js/main.js](js/main.js). The main module starts [js/app.js](js/app.js). It has no package installation, runtime library, backend, or external network dependency. The bundled font lives at [fonts/tnrbitmap.ttf](fonts/tnrbitmap.ttf). [ui-v1.html](ui-v1.html) forwards to `index.html?version=1`, which uses a one-column layout and a separate Export section with the same engine.
+The app is a build-free static ES-module application with three layers. [index.html](../index.html) is the lowercase GitHub Pages entry point and loads [styles.css](../styles.css) and [js/main.js](../js/main.js). The main module starts [js/app.js](../js/app.js). It has no package installation, runtime library, backend, or external network dependency. The bundled font lives at [fonts/tnrbitmap.ttf](../fonts/tnrbitmap.ttf).
+
+## Documentation layout
+
+Project maintenance instructions, history, the original development plan, product requirements, and this technical specification live in `docs/` as `AGENTS.md`, `CHANGELOG.md`, `DEVELOPMENT_PLAN.md`, `PRD.md`, and `TECHNICAL_SPEC.md`. README.md and readme.html remain at the project root. Links from the readmes use `docs/` prefixes; links from these documents to application files use `../` prefixes. Documentation relocation does not change the app entry point or GitHub Pages publishing root.
 
 ## Architecture and module boundaries
 
@@ -22,17 +26,15 @@ The preset storage key and version-1 bank format remain unchanged. Storage is or
 
 ## Parameter contract
 
-The main app and static mockup use a centered 16 px SVG repeat icon with two opposing arrows for the Loop button.
+The app uses a centered 16 px SVG repeat icon with two opposing arrows for the Loop button.
 
-The Key tooltip describes pitch without MIDI references. A blue, underlined lowercase readme link below the control sections opens [readme.html](readme.html) with `target="_blank"` and `rel="noopener noreferrer"`. The static mockup uses the same destination. This standalone HTML copy of README.md uses the bundled font, readable document styling, semantic headings, tables, and preformatted signal-flow diagrams, with no JavaScript or external dependencies. Relative asset and navigation URLs support localhost and GitHub Pages repository subpaths. Keep README.md and readme.html in sync when changing the usage guide; no runtime Markdown renderer or build step is required.
-
-[ui_dummy.html](ui_dummy.html) is a static UI testing variant with five 100 px control columns in one row, separated by 34 px gaps. Its panel is 668 px wide including padding, while the waveform and spectrum stay 434 px wide. Labels and values wrap within the narrow controls, and the Key frequency appears below its selection buttons. It includes fixed waveform, spectrum, curve graphs, slider fills, and readout values so visual refinements can be tried directly in HTML and CSS. It shares the bundled font and contains no application JavaScript. Its controls retain the app styling and CSS hover behavior, while audio, preset actions, file loading, and value synchronization are inactive. Changes to this copy can be reviewed before being applied to the main app.
+The Key tooltip describes pitch without MIDI references. A blue, underlined lowercase readme link below the control sections opens [readme.html](../readme.html) with `target="_blank"` and `rel="noopener noreferrer"`. This standalone HTML copy of README.md uses the bundled font, readable document styling, semantic headings, tables, and preformatted signal-flow diagrams, with no JavaScript or external dependencies. Relative asset and navigation URLs support localhost and GitHub Pages repository subpaths. Keep README.md and readme.html in sync when changing the usage guide; no runtime Markdown renderer or build step is required.
 
 The page body uses `user-select: none` and `-webkit-user-select: none`. Number and text inputs override these properties with `text` to support direct value editing.
 
 The main app uses five 100 px columns, 34 px gaps, and a 668 px panel. Its preview region is 636 px wide to match the complete control row. Both preview SVGs use `preserveAspectRatio="none"` to fill that width at their existing 110 px height. Labels and values wrap in the narrow columns, with Key frequency beneath the selection buttons. The default layout retains five columns on narrow viewports, allowing horizontal page scrolling.
 
-Both pages use a 36 px app header with a 14 px light-gray subheader below it and non-italic 13 px section titles. The subheader reads “An open source no-nonsense kick generator tool. It’s made of sine and noise, with some controls and handy referencing tools.” The click frequency label is “Click freq.” Inline spans give the title text a light-gray highlight with black letters on each wrapped line, with no added padding. Both gray treatments use `--reference` (#b8b8b8). Bounce .wav is left-aligned within Output.
+The app uses a 36 px header with a 14 px light-gray subheader below it and non-italic 13 px section titles. The subheader reads “An open source no-nonsense kick generator tool. It’s made of sine and noise, with some controls and handy referencing tools.” The click frequency label is “Click freq.” Inline spans give the title text a light-gray highlight with black letters on each wrapped line, with no added padding. Both gray treatments use `--reference` (#b8b8b8). Bounce .wav is left-aligned within Output.
 
 | Control | Range | Step | Default |
 | --- | --- | --- | --- |
@@ -124,14 +126,14 @@ The detector sums power across 4,096-sample Hann-windowed FFT frames with 50% ov
 
 ## Verification checklist
 
-`npm test` runs the dependency-free Node.js test suite in `tests/regression.test.js` (Node 18+). The package manifest marks JavaScript as ES modules and provides this test command; it introduces no runtime dependency or build step. Tests cover parameter limits against HTML, deterministic rendering, duration/sample bounds, WAV headers and PCM endpoints, strongest-peak analysis, old/new preset banks, reference preparation, independent audio routing, app workflows, storage failure, and static asset paths. The application factory accepts a view factory, audio engine, storage accessor, and animation scheduler for checks without a browser DOM.
+`npm test` runs the dependency-free Node.js test suite in `tests/regression.test.js` (Node 18+). The package manifest marks JavaScript as ES modules and provides this test command; it introduces no runtime dependency or build step. Tests cover parameter limits against HTML, deterministic rendering, duration/sample bounds, WAV headers and PCM endpoints, strongest-peak analysis, old/new preset banks, reference preparation, independent audio routing, app workflows, storage failure, and static asset paths for the main app and HTML readme. The application factory accepts a view factory, audio engine, storage accessor, and animation scheduler for checks without a browser DOM.
 
-During the split, 20 render cases across 24, 44.1, 48, and 96 kHz were compared with the original implementation. Samples, peak detection, and encoded WAV bytes matched exactly. The extracted CSS and HTML markup were also compared with the original. Live browser checks at a repository-style subpath verified startup, editing and clamping, two-axis keyboard curve adjustment, playback startup, preset recall, the legacy redirect, local reference loading/listening/visibility/clearing, and Repeat/Reset. No browser errors or warnings were observed. These checks do not substitute for listening tests across browsers.
+During the split, 20 render cases across 24, 44.1, 48, and 96 kHz were compared with the original implementation. Samples, peak detection, and encoded WAV bytes matched exactly. The extracted CSS and HTML markup were also compared with the original. Live browser checks at a repository-style subpath verified startup, editing and clamping, two-axis keyboard curve adjustment, playback startup, preset recall, local reference loading/listening/visibility/clearing, and Repeat/Reset. No browser errors or warnings were observed. These checks do not substitute for listening tests across browsers.
 
 - Serve the app over HTTP and check one-shot playback, Loop at 120 BPM, and Reset. Verify that changing parameters affects the next hit and that Reset leaves stored presets and reference data available.
 - Inspect range bounds and exact-value editing, then verify both curve directions, double-click reset, keyboard adjustment, and separate preset recall for the two curves.
 - Load a local mono or stereo sample. Check onset alignment, visual Hide/Show, independent listening, and Clear. Try malformed and silent input to confirm that the loader reports an error.
 - Export at the minimum, default, and maximum Length. Confirm a 48 kHz, 24-bit mono WAV with 4,800, 28,800, or 96,000 frames respectively. Check zero-padding and local 24-hour naming across midnight.
-- Round-trip all six preset slots, including empty slots and an older file without curve fields. Check invalid JSON and storage-denied behavior. Verify both layout entry points over HTTP, including from a repository subpath.
+- Round-trip all six preset slots, including empty slots and an older file without curve fields. Check invalid JSON and storage-denied behavior. Verify the main app and HTML readme over HTTP, including from a repository subpath.
 
 See [PRD.md](PRD.md) for product scope and [CHANGELOG.md](CHANGELOG.md) for the release history and future work.

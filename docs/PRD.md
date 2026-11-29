@@ -10,7 +10,7 @@ FreeKickTool is a personal, local browser instrument for shaping and bouncing el
 
 ## Main workflow
 
-1. Open the locally served or GitHub Pages [app](index.html) and choose the kick’s Key.
+1. Open the locally served or GitHub Pages [app](../index.html) and choose the kick’s Key.
 2. Shape the sine pitch and amplitude, then adjust the noise click and output.
 3. Audition a hit with Play or Space, or preview repeated hits at the chosen BPM.
 4. Optionally load a reference sample, audition it independently, and compare its waveform and spectrum with the synthesized kick.
@@ -49,6 +49,8 @@ Use a black background, grayscale controls, white text, and the bundled TNR Bitm
 Use a 36 px app header with the light-gray subheader “An open source no-nonsense kick generator tool. It’s made of sine and noise, with some controls and handy referencing tools.” Section titles use non-italic 13 px black text on light-gray inline highlights. Shorten the click frequency label to Click freq., use a two-arrow Repeat icon, and left-align Bounce .wav. A blue, underlined lowercase readme link at the bottom opens the browser-readable `readme.html` usage guide in a new tab.
 
 ## Scope boundaries
+
+- The maintained interface is the main browser app at `index.html`; separate UI preview pages are outside the current scope.
 
 - The browser app generates and previews one-shots. BPM looping is an audition tool. Step sequencing, Web MIDI input, MIDI velocity, DAW sync, and native plugin builds are outside the current browser scope.
 - The reference layer is for listening and visual comparison. It neither estimates settings nor contributes audio to synth exports. Reference audio is session-only and is capped at two seconds after onset.

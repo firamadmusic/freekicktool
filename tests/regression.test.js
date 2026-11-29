@@ -239,11 +239,14 @@ test('HTML control ranges match the parameter contract and static assets support
     assert.equal(+(attributes.step || 1), rule.step, name);
     assert.equal(+attributes.value, rule.default, name);
   }
-  for (const [, path] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
-    assert.ok(!path.startsWith('/'), path);
-    assert.ok(existsSync(new URL('../' + path, import.meta.url)), path);
+  for (const filename of ['index.html', 'readme.html']) {
+    const page = readFileSync(new URL('../' + filename, import.meta.url), 'utf8');
+    for (const [, path] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      const resolved = new URL(path, new URL('../' + filename, import.meta.url));
+      if (resolved.protocol !== 'file:') continue;
+      assert.ok(!path.startsWith('/'), filename + ': ' + path);
+      assert.ok(existsSync(resolved), filename + ': ' + path);
+    }
   }
-  const legacy = readFileSync(new URL('../ui-v1.html', import.meta.url), 'utf8');
-  assert.match(legacy, /url=index.html\?version=1/);
   assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)));
 });

@@ -188,7 +188,7 @@ Added two 96 × 96 px graphs. Horizontal dragging shapes the pitch drop or body 
 
 ## 2026-11-28 20:33 WIB — FreeKickTool rename and timestamped WAVs
 
-Renamed Kickbot to **FreeKickTool** and `ui-mockup.html` to [Index.html](Index.html). Updated the Version 1 shortcut and download branding. Shrunk both curve graphs to 32 × 32 px and added Curve labels and tooltips. WAV filenames now append the local 24-hour timestamp `_yyyymmdd_hhmm`.
+Renamed Kickbot to **FreeKickTool** and `ui-mockup.html` to [Index.html](../Index.html). Updated the Version 1 shortcut and download branding. Shrunk both curve graphs to 32 × 32 px and added Curve labels and tooltips. WAV filenames now append the local 24-hour timestamp `_yyyymmdd_hhmm`.
 
 ## 2026-11-28 20:41 WIB — Core project documentation
 
@@ -345,6 +345,14 @@ Added a small startup module and a dependency-free Node test command (`npm test`
 ## 2026-11-29 09:14 WIB — Browser-readable readme
 
 Added `readme.html` as a standalone HTML copy of the complete usage guide, including local startup, GitHub Pages setup, and audio signal paths. Updated the main app and static mockup’s lowercase readme link to open this page in a new tab, retaining the existing link style and safe new-tab attributes. Kept README.md as the Markdown source and documented the HTML guide in README, PRD, and TECHNICAL_SPEC.
+
+## 2026-11-29 10:16 WIB — Project documents moved into docs
+
+Moved AGENTS.md, CHANGELOG.md, DEVELOPMENT_PLAN.md, PRD.md, and TECHNICAL_SPEC.md into `docs/`, preserving their filenames. Updated project-document links in both readmes and relative links from the moved documents to app assets. Updated the maintenance instructions to use project-root-relative documentation paths and documented the new layout in the technical specification. README.md, readme.html, and the app entry point remain at the project root.
+
+## 2026-11-29 10:18 WIB — Removed UI variant references
+
+Recorded the intentional removal of `ui-v1.html` and `ui_dummy.html`. Removed their links and descriptions from both readmes and the current technical specification, and clarified that the main browser app is the maintained interface. Updated the static-hosting regression check to validate the main app and HTML readme instead of requiring the deleted redirect. Preserved earlier changelog entries as chronological history.
 
 ## Unreleased proposals
 

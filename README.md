@@ -16,8 +16,6 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open [http://localhost:8000/](http://localhost:8000/). Stop the server with Ctrl+C. The app uses native JavaScript modules, so opening `index.html` directly through `file://` is not supported. Localhost use needs no internet connection once the project files are on your computer.
 
-[ui_dummy.html](ui_dummy.html) remains the static UI testing mockup. [ui-v1.html](ui-v1.html) opens the legacy single-column layout with the current functionality.
-
 ## GitHub Pages
 
 1. Put the contents of this folder at the root of your GitHub repository and push them to the branch you want to publish, for example `main`.
@@ -151,6 +149,8 @@ FKT and REF control visual visibility. They leave both audio routes active and i
 
 ## Project documents
 
-- [Product requirements](PRD.md)
-- [Technical specification](TECHNICAL_SPEC.md)
-- [Chronological changelog](CHANGELOG.md)
+Planning, requirements, technical details, change history, and maintenance instructions live in `docs/`. README.md and readme.html remain at the project root.
+
+- [Product requirements](docs/PRD.md)
+- [Technical specification](docs/TECHNICAL_SPEC.md)
+- [Chronological changelog](docs/CHANGELOG.md)
