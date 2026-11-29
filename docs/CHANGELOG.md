@@ -100,6 +100,8 @@ Entries run oldest to newest in 24-hour WIB (Asia/Jakarta). When an entry groups
 
 | 2026-11-29 20:43 WIB | Blue HTML readme links | Changed links in readme.html to blue (#0000ee) with underlines, including visited links. Updated the product requirements and technical specification. |
 
+| 2026-11-29 20:51 WIB | HTML readme app link | Pointed the FreeKickTool navigation link in readme.html to https://firamadmusic.github.io/freekicktool. |
+
 ## Unreleased proposals
 
 | Priority | Proposed change | Acceptance target |
