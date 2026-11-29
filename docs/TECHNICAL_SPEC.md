@@ -4,6 +4,8 @@ The app is a build-free static ES-module application with three layers. [index.h
 
 ## Documentation layout
 
+The app and HTML readme both declare the root-level favicon.svg as an SVG site icon through a relative link. Its drum emoji uses the browser's system emoji font without external assets or scripts.
+
 Project maintenance instructions, history, the original development plan, product requirements, and this technical specification live in `docs/` as `AGENTS.md`, `CHANGELOG.md`, `DEVELOPMENT_PLAN.md`, `PRD.md`, and `TECHNICAL_SPEC.md`. README.md and readme.html remain at the project root. Links from the readmes use `docs/` prefixes; links from these documents to application files use `../` prefixes. Documentation relocation does not change the app entry point or GitHub Pages publishing root.
 
 ## Architecture and module boundaries

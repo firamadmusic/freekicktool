@@ -36,6 +36,8 @@ FreeKickTool is a personal, local browser instrument for shaping and bouncing el
 
 ## Interface
 
+Use the 🥁 drum emoji as the browser site icon for the app and HTML readme.
+
 Disable selection of interface text. Allow selection inside editable values so users can replace typed numbers.
 
 Outline the spectrum analyzer with a thin gray line matching its minor frequency grid.
