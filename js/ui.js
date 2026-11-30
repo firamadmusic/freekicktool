@@ -524,7 +524,9 @@ export function createUI(actions) {
 export function bindPlaybackShortcuts(target, { play, playReference, canPlayReference }) {
   const onKeyDown = (event) => {
     if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+    const control = event.target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+    const isRange = control?.tagName === 'INPUT' && control.type === 'range' && !control.isContentEditable;
+    if (control && !isRange) return;
     const key = event.key?.toLowerCase();
     if (key === 'f') {
       event.preventDefault();

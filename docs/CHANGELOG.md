@@ -108,6 +108,8 @@ Entries run oldest to newest in 24-hour WIB (Asia/Jakarta). When an entry groups
 
 | 2026-11-30 10:14 WIB | F and R playback shortcuts | Replaced the global Space shortcut with case-insensitive F for generated playback and added R for a loaded reference. Kept typing, browser-modifier, composition, and held-key guards; R does nothing without a reference. Added accessible shortcut attributes and keyboard regression coverage. Updated README.md, readme.html, PRD, and TECHNICAL_SPEC. |
 
+| 2026-11-30 10:46 WIB | Playback shortcuts with slider focus | Allowed F/R while a range slider retains focus after adjustment, while keeping shortcuts disabled in numeric value editors, the BPM field, and other text-entry controls. Preserved modifier, composition, repeat, and missing-reference guards. Expanded keyboard regression coverage and updated README.md, readme.html, PRD, and TECHNICAL_SPEC. |
+
 ## Unreleased proposals
 
 | Priority | Proposed change | Acceptance target |

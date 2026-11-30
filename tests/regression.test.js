@@ -252,7 +252,7 @@ test('HTML control ranges match the parameter contract and static assets support
   assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)));
 });
 
-test('F/R shortcuts select the right source and preserve editing and browser shortcuts', () => {
+test('F/R shortcuts work on focused sliders while preserving text entry and browser shortcuts', () => {
   const target = new EventTarget();
   let generated = 0;
   let reference = 0;
@@ -262,11 +262,11 @@ test('F/R shortcuts select the right source and preserve editing and browser sho
     playReference: () => { reference++; },
     canPlayReference: () => loaded
   });
-  function press(key, overrides = {}, editing = false) {
+  function press(key, overrides = {}, focusedControl = null) {
     const event = new Event('keydown', { cancelable: true });
     Object.defineProperties(event, Object.fromEntries(Object.entries({
       key, repeat: false, isComposing: false, ctrlKey: false, metaKey: false, altKey: false,
-      target: { closest: () => editing ? {} : null }, ...overrides
+      target: { closest: () => focusedControl }, ...overrides
     }).map(([name, value]) => [name, { value }])));
     target.dispatchEvent(event);
     return event;
@@ -280,21 +280,38 @@ test('F/R shortcuts select the right source and preserve editing and browser sho
   assert.equal(press('r').defaultPrevented, true);
   assert.equal(press('R').defaultPrevented, true);
   assert.equal(reference, 2);
+  const slider = { tagName: 'INPUT', type: 'range', isContentEditable: false };
+  for (const key of ['f', 'F', 'r', 'R']) {
+    assert.equal(press(key, {}, slider).defaultPrevented, true);
+  }
+  assert.equal(generated, 4);
+  assert.equal(reference, 4);
+  const editingControls = [
+    { tagName: 'INPUT', type: 'number', className: 'value-editor' },
+    { tagName: 'INPUT', type: 'number', id: 'bpm' },
+    { tagName: 'INPUT', type: 'text' },
+    { tagName: 'TEXTAREA' },
+    { tagName: 'SELECT' },
+    { tagName: 'DIV', isContentEditable: true },
+    { tagName: 'INPUT', type: 'range', isContentEditable: true }
+  ];
   for (const key of ['f', 'r']) {
     for (const flag of ['repeat', 'isComposing', 'ctrlKey', 'metaKey', 'altKey']) {
-      assert.equal(press(key, { [flag]: true }).defaultPrevented, false);
+      assert.equal(press(key, { [flag]: true }, slider).defaultPrevented, false);
     }
-    assert.equal(press(key, {}, true).defaultPrevented, false);
-    press(key, { defaultPrevented: true });
+    for (const control of editingControls) {
+      assert.equal(press(key, {}, control).defaultPrevented, false);
+    }
+    press(key, { defaultPrevented: true }, slider);
   }
-  assert.equal(press(' ', { code: 'Space' }).defaultPrevented, false);
-  assert.equal(press('x').defaultPrevented, false);
-  assert.equal(generated, 2);
-  assert.equal(reference, 2);
+  assert.equal(press(' ', { code: 'Space' }, slider).defaultPrevented, false);
+  assert.equal(press('x', {}, slider).defaultPrevented, false);
+  assert.equal(generated, 4);
+  assert.equal(reference, 4);
   loaded = false;
-  press('R');
-  assert.equal(reference, 2);
+  assert.equal(press('R', {}, slider).defaultPrevented, false);
+  assert.equal(reference, 4);
   unbind();
-  press('f');
-  assert.equal(generated, 2);
+  press('f', {}, slider);
+  assert.equal(generated, 4);
 });

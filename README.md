@@ -53,7 +53,7 @@ With Node.js 18 or later installed, run `npm test`. No `npm install` is needed. 
 - Use the Key buttons to choose the body pitch from C1 to B1.
 - Shape the sine pitch and amplitude with the sliders and square curve handles. Drag handles horizontally and vertically, and double-click to reset their shapes.
 - Adjust the noise click and Tone controls. Drive at 0% bypasses saturation. Band EQ, Band Q, and Band gain shape a bell EQ after Drive.
-- Audition the generated kick with Play or F when the page has focus. Press R to play a loaded reference kick. Use BPM and Repeat to loop generated hits.
+- Audition the generated kick with Play or F when the page has focus. Press R to play a loaded reference kick. F and R also work while a slider is focused, but are disabled while typing in a value editor or BPM field. Use BPM and Repeat to loop generated hits.
 - Load a local reference sample to hear it with the headphone button and compare its waveform, spectrum, and detected peak frequency. REF toggles its visuals and the X button unloads it. FKT independently toggles the generated kick’s visuals. Eye icons indicate visibility. Audio stays local.
 - Select a preset slot and use SAV to save or DEL to empty it. EXP and IMP export and import the complete six-slot bank.
 - Use Bounce .wav to download a mono 48 kHz, 24-bit WAV with the selected Length and a local timestamp in its name.
