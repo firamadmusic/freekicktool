@@ -492,11 +492,10 @@ export function createUI(actions) {
     actions.bpmChanged(Number(bpmInput.value));
   });
   exportButton.addEventListener('click', actions.bounce);
-  window.addEventListener('keydown', (event) => {
-    if (event.code !== 'Space' || event.repeat) return;
-    if (event.target.closest('button, input')) return;
-    event.preventDefault();
-    actions.play();
+  bindPlaybackShortcuts(window, {
+    play: actions.play,
+    playReference: actions.playReference,
+    canPlayReference: () => !playReferenceButton.disabled
   });
   document.getElementById('key-down').addEventListener('click', () => { key.value = Math.max(Number(key.min), Number(key.value) - 1); render(); });
   document.getElementById('key-up').addEventListener('click', () => { key.value = Math.min(Number(key.max), Number(key.value) + 1); render(); });
@@ -520,4 +519,21 @@ export function createUI(actions) {
     notify: message => window.alert(message),
     download
   };
+}
+
+export function bindPlaybackShortcuts(target, { play, playReference, canPlayReference }) {
+  const onKeyDown = (event) => {
+    if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+    const key = event.key?.toLowerCase();
+    if (key === 'f') {
+      event.preventDefault();
+      play();
+    } else if (key === 'r' && canPlayReference()) {
+      event.preventDefault();
+      playReference();
+    }
+  };
+  target.addEventListener('keydown', onKeyDown);
+  return () => target.removeEventListener('keydown', onKeyDown);
 }

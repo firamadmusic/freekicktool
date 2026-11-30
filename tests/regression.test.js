@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { createApplication } from '../js/app.js';
+import { bindPlaybackShortcuts } from '../js/ui.js';
 import { defaults, parameterDefinitions, normalizePreset, normalizePresetBank, presetStorageKey } from '../js/parameters.js';
 import { AudioEngine, generateSamples, detectPeakFrequency, analyzeReferenceSpectrum, encodeWav24, frequency } from '../js/audio-engine.js';
 
@@ -249,4 +250,51 @@ test('HTML control ranges match the parameter contract and static assets support
     }
   }
   assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)));
+});
+
+test('F/R shortcuts select the right source and preserve editing and browser shortcuts', () => {
+  const target = new EventTarget();
+  let generated = 0;
+  let reference = 0;
+  let loaded = false;
+  const unbind = bindPlaybackShortcuts(target, {
+    play: () => { generated++; },
+    playReference: () => { reference++; },
+    canPlayReference: () => loaded
+  });
+  function press(key, overrides = {}, editing = false) {
+    const event = new Event('keydown', { cancelable: true });
+    Object.defineProperties(event, Object.fromEntries(Object.entries({
+      key, repeat: false, isComposing: false, ctrlKey: false, metaKey: false, altKey: false,
+      target: { closest: () => editing ? {} : null }, ...overrides
+    }).map(([name, value]) => [name, { value }])));
+    target.dispatchEvent(event);
+    return event;
+  }
+  assert.equal(press('f').defaultPrevented, true);
+  assert.equal(press('F').defaultPrevented, true);
+  assert.equal(generated, 2);
+  assert.equal(press('r').defaultPrevented, false);
+  assert.equal(reference, 0);
+  loaded = true;
+  assert.equal(press('r').defaultPrevented, true);
+  assert.equal(press('R').defaultPrevented, true);
+  assert.equal(reference, 2);
+  for (const key of ['f', 'r']) {
+    for (const flag of ['repeat', 'isComposing', 'ctrlKey', 'metaKey', 'altKey']) {
+      assert.equal(press(key, { [flag]: true }).defaultPrevented, false);
+    }
+    assert.equal(press(key, {}, true).defaultPrevented, false);
+    press(key, { defaultPrevented: true });
+  }
+  assert.equal(press(' ', { code: 'Space' }).defaultPrevented, false);
+  assert.equal(press('x').defaultPrevented, false);
+  assert.equal(generated, 2);
+  assert.equal(reference, 2);
+  loaded = false;
+  press('R');
+  assert.equal(reference, 2);
+  unbind();
+  press('f');
+  assert.equal(generated, 2);
 });

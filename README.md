@@ -53,7 +53,7 @@ With Node.js 18 or later installed, run `npm test`. No `npm install` is needed. 
 - Use the Key buttons to choose the body pitch from C1 to B1.
 - Shape the sine pitch and amplitude with the sliders and square curve handles. Drag handles horizontally and vertically, and double-click to reset their shapes.
 - Adjust the noise click and Tone controls. Drive at 0% bypasses saturation. Band EQ, Band Q, and Band gain shape a bell EQ after Drive.
-- Audition with Play or Space when the page has focus. Use BPM and Repeat to loop hits.
+- Audition the generated kick with Play or F when the page has focus. Press R to play a loaded reference kick. Use BPM and Repeat to loop generated hits.
 - Load a local reference sample to hear it with the headphone button and compare its waveform, spectrum, and detected peak frequency. REF toggles its visuals and the X button unloads it. FKT independently toggles the generated kick’s visuals. Eye icons indicate visibility. Audio stays local.
 - Select a preset slot and use SAV to save or DEL to empty it. EXP and IMP export and import the complete six-slot bank.
 - Use Bounce .wav to download a mono 48 kHz, 24-bit WAV with the selected Length and a local timestamp in its name.
@@ -119,7 +119,7 @@ All generated audio routes use the signal path above with a fresh oscillator pha
 
 | Route | Source and processing | Destination |
 | --- | --- | --- |
-| Play, Space, and Repeat | Render a fresh mono one-shot at the browser AudioContext sample rate. | Audio buffer source → live spectrum analyzer → browser audio output. |
+| Play, F, and Repeat | Render a fresh mono one-shot at the browser AudioContext sample rate. | Audio buffer source → live spectrum analyzer → browser audio output. |
 | Waveform and detected peak frequency | Render the current settings at 24 kHz. | Waveform plot and FreeKickTool frequency readout. |
 | Bounce .wav | Render the current settings at 48 kHz. | Mono 24-bit PCM WAV download. |
 
@@ -140,7 +140,7 @@ Align onset at 1% of the sample peak
     |
 Keep up to 2 seconds from the onset
     |
-    +--> Headphone button --> Audio buffer source --> Browser audio output
+    +--> Headphone button / R --> Audio buffer source --> Browser audio output
     |
     +--> Reference waveform
     |

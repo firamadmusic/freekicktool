@@ -106,6 +106,8 @@ Entries run oldest to newest in 24-hour WIB (Asia/Jakarta). When an entry groups
 
 | 2026-11-29 22:13 WIB | Removed HTML readme app link | Removed the FreeKickTool navigation link and its separator from readme.html. |
 
+| 2026-11-30 10:14 WIB | F and R playback shortcuts | Replaced the global Space shortcut with case-insensitive F for generated playback and added R for a loaded reference. Kept typing, browser-modifier, composition, and held-key guards; R does nothing without a reference. Added accessible shortcut attributes and keyboard regression coverage. Updated README.md, readme.html, PRD, and TECHNICAL_SPEC. |
+
 ## Unreleased proposals
 
 | Priority | Proposed change | Acceptance target |
