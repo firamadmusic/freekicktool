@@ -229,8 +229,12 @@ test('startup recalls slot one, and invalid imports or unavailable storage repor
 
 test('HTML control ranges match the parameter contract and static assets support subpaths', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.ok(!html.includes('<style>'));
   assert.match(html, /<script type="module" src="\.\/js\/main.js"><\/script>/);
+  assert.match(html, /fonts\.googleapis\.com\/css2\?family=Inter/);
+  assert.match(css, /body\s*\{[^}]*font-family: "Inter", sans-serif/s);
+  assert.match(css, /\.name\s*\{[^}]*font-family: "TNR Bitmap"/s);
   for (const [tag] of html.matchAll(/<input[^>]*type="range"[^>]*>/g)) {
     const attributes = Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(match => [match[1], match[2]]));
     const name = attributes.id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
@@ -249,6 +253,10 @@ test('HTML control ranges match the parameter contract and static assets support
       assert.ok(existsSync(resolved), filename + ': ' + path);
     }
   }
+  const guide = readFileSync(new URL('../readme.html', import.meta.url), 'utf8');
+  assert.match(guide, /fonts\.googleapis\.com\/css2\?family=Inter/);
+  assert.match(guide, /body\s*\{[^}]*font-family: "Inter", sans-serif/s);
+  assert.match(guide, /h1\s*\{[^}]*font-family: "TNR Bitmap"/s);
   assert.ok(existsSync(new URL('../.nojekyll', import.meta.url)));
 });
 

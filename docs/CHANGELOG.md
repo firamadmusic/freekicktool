@@ -110,6 +110,8 @@ Entries run oldest to newest in 24-hour WIB (Asia/Jakarta). When an entry groups
 
 | 2026-11-30 10:46 WIB | Playback shortcuts with slider focus | Allowed F/R while a range slider retains focus after adjustment, while keeping shortcuts disabled in numeric value editors, the BPM field, and other text-entry controls. Preserved modifier, composition, repeat, and missing-reference guards. Expanded keyboard regression coverage and updated README.md, readme.html, PRD, and TECHNICAL_SPEC. |
 
+| 2026-12-04 23:24 WIB | Inter interface font | Added the supplied Google Fonts Inter embed to the app and HTML guide. Applied Inter to interface and guide text while preserving TNR Bitmap for the FreeKickTool header, including switching the spectrum grid labels to Inter. Added sans-serif fallbacks, regression coverage, and documentation of the external font request and local audio/privacy boundary. |
+
 ## Unreleased proposals
 
 | Priority | Proposed change | Acceptance target |

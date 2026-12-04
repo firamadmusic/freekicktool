@@ -46,7 +46,7 @@ Center button text vertically and horizontally. FKT and REF use their labels and
 
 Order the reference controls as Load reference, an X icon to clear the sample, the headphone listen button, FKT, and REF.
 
-Use a black background, grayscale controls, white text, and the bundled TNR Bitmap font. Keep the interface top-left aligned with square controls, useful labels, and contextual help. Under the waveform and spectrum, show the reference controls, synth transport, and preset row in that order. The default layout uses five 100 px columns for Sine pitch envelope, Sine amplitude envelope, Noise amplitude envelope, Tone, and Output. Keep the columns in one row and span the waveform and spectrum across their full combined width of 636 px, including gaps. The panel is 668 px wide including side padding and 34 px column gaps.
+Use a black background, grayscale controls, and white text. Use Google Fonts Inter throughout the interface except for the FreeKickTool header, which retains the bundled TNR Bitmap font. Keep the interface top-left aligned with square controls, useful labels, and contextual help. Under the waveform and spectrum, show the reference controls, synth transport, and preset row in that order. The default layout uses five 100 px columns for Sine pitch envelope, Sine amplitude envelope, Noise amplitude envelope, Tone, and Output. Keep the columns in one row and span the waveform and spectrum across their full combined width of 636 px, including gaps. The panel is 668 px wide including side padding and 34 px column gaps.
 
 Use a 36 px app header with the light-gray subheader “An open source no-nonsense kick generator tool. It’s made of sine and noise, with some controls and handy referencing tools.” Section titles use non-italic 13 px black text on light-gray inline highlights. Shorten the click frequency label to Click freq., use a two-arrow Repeat icon, and left-align Bounce .wav. A blue, underlined lowercase readme link at the bottom opens the browser-readable `readme.html` usage guide in a new tab. That guide contains only the README.md TLDR introduction and Using the instrument section, synchronized whenever README.md changes. The HTML guide uses a white background and black text, with underlined blue links.
 
@@ -58,7 +58,7 @@ Use a 36 px app header with the light-gray subheader “An open source no-nonsen
 - The reference layer is for listening and visual comparison. It neither estimates settings nor contributes audio to synth exports. Reference audio is session-only and is capped at two seconds after onset.
 - Each Curve editor has one square handle with two shape axes. Multi-point envelopes are deferred. The [original plugin plan](DEVELOPMENT_PLAN.md) describes a separate macOS AU/VST3 project.
 - The six-slot bank persists where browser storage is available. Exported JSON is the portable copy. Browser storage is scoped to the URL’s origin; moving to localhost or GitHub Pages requires exporting and importing the bank.
-- Hosting is static and build-free, with no account, backend, or uploaded audio. Direct local-file opening is replaced by HTTP(S) serving so separate UI, audio-engine, and application modules can load.
+- Hosting is static and build-free, with no account, backend, or uploaded audio. The only third-party runtime request is the Inter stylesheet/font from Google Fonts; a sans-serif fallback preserves functionality when it is unavailable. Direct local-file opening is replaced by HTTP(S) serving so separate UI, audio-engine, and application modules can load.
 
 ## Acceptance criteria
 
@@ -68,7 +68,7 @@ Use a 36 px app header with the light-gray subheader “An open source no-nonsen
 - Loading, playing, hiding, and clearing a reference leave the current synth parameters and preset data unchanged. A reference is absent after reload.
 - Detect the strongest spectral peak from the generated audio and reference audio. Show measured hertz beside each source label. REF also toggles its pitch readout, and Clear removes it. FKT independently toggles all generated visuals. Both visibility controls leave playback and sound settings intact.
 - Saving and recalling a slot restores its sound, including curves. Export and import preserve all six slots and their empty positions. Older banks open with default shapes when the curve fields are absent.
-- The page can render, audition, and bounce with no internet connection when served locally with its bundled assets. It also loads at a GitHub Pages repository subpath using the lowercase `index.html` entry point.
+- The page can render, audition, and bounce with no internet connection when served locally, using the sans-serif fallback if Google Fonts is unavailable. When reachable, the supplied Google Fonts stylesheet renders interface text in Inter while the FreeKickTool header remains TNR Bitmap. The app also loads at a GitHub Pages repository subpath using the lowercase `index.html` entry point.
 - The UI layout, synthesis, reference workflows, preset format, and exports retain their behavior after the three-layer split.
 
 See the [technical specification](TECHNICAL_SPEC.md) for implementation details and the [changelog](CHANGELOG.md) for iteration history and proposed changes.

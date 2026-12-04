@@ -20,7 +20,9 @@ body {
   min-height: 100vh;
   background: var(--black);
   color: var(--white);
-  font-family: "TNR Bitmap", "Times New Roman", Times, serif;
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -55,6 +57,7 @@ input[type="text"] {
 
 .name {
   margin: 0;
+  font-family: "TNR Bitmap", "Times New Roman", Times, serif;
   font-size: 36px;
   font-weight: 500;
 }
@@ -649,7 +652,7 @@ input[type="range"]::-moz-range-thumb {
 
 .spectrum-grid-label {
   fill: var(--track);
-  font-family: "TNR Bitmap", "Times New Roman", Times, serif;
+  font-family: "Inter", sans-serif;
   font-size: 11px;
 }
 

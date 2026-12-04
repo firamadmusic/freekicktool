@@ -22,7 +22,7 @@ From the project folder, run:
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [http://localhost:8000/](http://localhost:8000/). Stop the server with Ctrl+C. The app uses native JavaScript modules, so opening `index.html` directly through `file://` is not supported. Localhost use needs no internet connection once the project files are on your computer.
+Open [http://localhost:8000/](http://localhost:8000/). Stop the server with Ctrl+C. The app uses native JavaScript modules, so opening `index.html` directly through `file://` is not supported. Google Fonts supplies Inter when an internet connection is available; without it, the interface falls back to the browser’s sans-serif font and the instrument remains functional.
 
 ## GitHub Pages
 
@@ -30,7 +30,7 @@ Open [http://localhost:8000/](http://localhost:8000/). Stop the server with Ctrl
 2. In the repository’s **Settings → Pages**, select **Deploy from a branch**, choose that branch and **/(root)**, then save.
 3. Open the site URL shown by GitHub Pages after deployment completes.
 
-The lowercase [index.html](index.html) is the entry point. All CSS, module, font, and document URLs are relative, so the app supports a repository site at `https://<owner>.github.io/<repository>/` as well as a root site. `.nojekyll` keeps this a plain static deployment. No dependencies, build command, backend, API keys, or server-side audio processing are required. GitHub serves the application files; selected reference samples remain on the device.
+The lowercase [index.html](index.html) is the entry point. Local CSS, module, font, and document URLs are relative, so the app supports a repository site at `https://<owner>.github.io/<repository>/` as well as a root site. The interface requests Inter from Google Fonts and retains a sans-serif fallback. `.nojekyll` keeps this a plain static deployment. No package installation, build command, backend, API keys, or server-side audio processing are required. GitHub serves the application files; selected reference samples remain on the device and are never sent with the font request.
 
 Browser storage belongs to an origin, not a downloaded folder. Before moving from the old local-file version or another host/port/browser, use **EXP** to export the six-slot preset bank, then **IMP** on the new URL. Keep that JSON as a backup. The existing storage key and bank format are unchanged. Projects on the same GitHub Pages origin share that storage key.
 
