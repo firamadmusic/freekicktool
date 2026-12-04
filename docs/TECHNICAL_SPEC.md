@@ -34,6 +34,8 @@ The Key tooltip describes pitch without MIDI references. A blue, underlined lowe
 
 The page body uses `user-select: none` and `-webkit-user-select: none`. Number and text inputs override these properties with `text` to support direct value editing.
 
+Range inputs use a 3 px track and a square-edged 4 × 15 px vertical thumb in both WebKit/Blink and Firefox pseudo-elements. The WebKit thumb has a −6 px top margin to center it on the track.
+
 The main app uses five 100 px columns, 34 px gaps, and a 668 px panel. Its preview region is 636 px wide to match the complete control row. Both preview SVGs use `preserveAspectRatio="none"` to fill that width at their existing 110 px height. Labels and values wrap in the narrow columns, with Key frequency beneath the selection buttons. The default layout retains five columns on narrow viewports, allowing horizontal page scrolling.
 
 The app uses a 36 px header with a 14 px light-gray subheader below it and non-italic 13 px section titles. The subheader reads “An open source no-nonsense kick generator tool. It’s made of sine and noise, with some controls and handy referencing tools.” The click frequency label is “Click freq.” Inline spans give the title text a light-gray highlight with black letters on each wrapped line, with no added padding. Both gray treatments use `--reference` (#b8b8b8). Bounce .wav is left-aligned within Output.

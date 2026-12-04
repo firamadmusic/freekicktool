@@ -112,6 +112,8 @@ Entries run oldest to newest in 24-hour WIB (Asia/Jakarta). When an entry groups
 
 | 2026-12-04 23:24 WIB | Inter interface font | Added the supplied Google Fonts Inter embed to the app and HTML guide. Applied Inter to interface and guide text while preserving TNR Bitmap for the FreeKickTool header, including switching the spectrum grid labels to Inter. Added sans-serif fallbacks, regression coverage, and documentation of the external font request and local audio/privacy boundary. |
 
+| 2026-12-04 23:37 WIB | Slim slider thumbs | Replaced the square range-slider thumbs with square-edged 4 × 15 px vertical rectangles in WebKit/Blink and Firefox. Preserved the monochrome colors, track styling, progress fill, and existing slider interactions. Updated requirements, implementation documentation, and regression coverage. |
+
 ## Unreleased proposals
 
 | Priority | Proposed change | Acceptance target |

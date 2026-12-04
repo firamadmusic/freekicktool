@@ -235,6 +235,8 @@ test('HTML control ranges match the parameter contract and static assets support
   assert.match(html, /fonts\.googleapis\.com\/css2\?family=Inter/);
   assert.match(css, /body\s*\{[^}]*font-family: "Inter", sans-serif/s);
   assert.match(css, /\.name\s*\{[^}]*font-family: "TNR Bitmap"/s);
+  assert.match(css, /::-webkit-slider-thumb\s*\{[^}]*width: 4px;[^}]*height: 15px;/s);
+  assert.match(css, /::-moz-range-thumb\s*\{[^}]*width: 4px;[^}]*height: 15px;/s);
   for (const [tag] of html.matchAll(/<input[^>]*type="range"[^>]*>/g)) {
     const attributes = Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(match => [match[1], match[2]]));
     const name = attributes.id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
