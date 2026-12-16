@@ -6,20 +6,27 @@ export function createUI(actions) {
   const root = document.querySelector('.plugin');
   if (new URLSearchParams(window.location.search).get('version') === '1') {
     root.classList.remove('version-2');
-  } else {
-    const clickSection = document.querySelector('[aria-labelledby="click-title"]');
-    clickSection.insertBefore(document.querySelector('.click-level-row'), document.querySelector('.click-frequency-row'));
-    const outputControls = document.querySelector('.section-master .master-row');
-    const exportSection = document.querySelector('.section-export');
-    exportSection.querySelectorAll('.range-row').forEach((control) => outputControls.append(control));
-    const bounceButton = exportSection.querySelector('.button-export');
-    bounceButton.textContent = 'Bounce .wav';
-    outputControls.append(bounceButton);
-    exportSection.remove();
-    document.querySelectorAll('.waveform, .spectrum').forEach((visual) => {
-      visual.setAttribute('preserveAspectRatio', 'none');
+  }
+  const tabs = [...document.querySelectorAll('.tab')];
+  function selectTab(tab) {
+    tabs.forEach((item) => {
+      const selected = item === tab;
+      item.setAttribute('aria-selected', String(selected));
+      item.tabIndex = selected ? 0 : -1;
+      document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
     });
   }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const step = event.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(index + step + tabs.length) % tabs.length];
+      selectTab(next);
+      next.focus();
+    });
+  });
   const key = { value: 28, min: 24, max: 35 };
   const keyName = document.getElementById('key-name');
   const keyFrequency = document.getElementById('key-frequency');
@@ -445,9 +452,9 @@ export function createUI(actions) {
     if (event.target.matches('input[type="range"]')) render();
   });
   root.addEventListener('dblclick', (event) => {
-    const display = event.target.closest('.label-row output');
+    const display = event.target.closest('.control-head output');
     if (!display) return;
-    const range = display.closest('.range-row').querySelector('input[type="range"]');
+    const range = display.closest('.control-row').querySelector('input[type="range"]');
     beginValueEdit(display, range);
   });
   Object.entries(fields).forEach(([name, field]) => {

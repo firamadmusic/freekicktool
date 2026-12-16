@@ -1,6 +1,6 @@
 # FreeKickTool Technical Specification
 
-The app is a build-free static ES-module application with three layers. [index.html](../index.html) is the lowercase GitHub Pages entry point and loads [styles.css](../styles.css) and [js/main.js](../js/main.js). The main module starts [js/app.js](../js/app.js). It has no package installation, runtime JavaScript library, or backend. The interface loads the variable Inter family through the supplied Google Fonts stylesheet, with `sans-serif` as its fallback. The FreeKickTool header alone retains the bundled TNR Bitmap font at [fonts/tnrbitmap.ttf](../fonts/tnrbitmap.ttf).
+The app is a build-free static ES-module application with three layers. [index.html](../index.html) is the lowercase GitHub Pages entry point and loads [styles.css](../styles.css) and [js/main.js](../js/main.js). The main module starts [js/app.js](../js/app.js). It has no package installation, runtime JavaScript library, or backend. The interface loads the variable Inter family through the supplied Google Fonts stylesheet, with `sans-serif` as its fallback. The FreeKickTool header, card titles, tab labels, and button labels use the bundled TNR Bitmap font at [fonts/tnrbitmap.ttf](../fonts/tnrbitmap.ttf).
 
 ## Documentation layout
 
@@ -34,11 +34,11 @@ The Key tooltip describes pitch without MIDI references. A blue, underlined lowe
 
 The page body uses `user-select: none` and `-webkit-user-select: none`. Number and text inputs override these properties with `text` to support direct value editing.
 
-Range inputs use a 3 px track and a square-edged 4 × 15 px vertical thumb in both WebKit/Blink and Firefox pseudo-elements. The WebKit thumb has a −6 px top margin to center it on the track.
+The interface uses Material 3 CSS color, shape, spacing, motion, and typescale tokens in a dark-only scheme. All shape corner tokens are 0, so every control has square edges. Range inputs use the Material 3 standard slider style: a 4 px track, a 20 px handle, and a state layer on hover, focus, and press in both WebKit/Blink and Firefox pseudo-elements. The WebKit thumb has a −8 px top margin to center it on the track.
 
-The main app uses five 100 px columns, 34 px gaps, and a 668 px panel. Its preview region is 636 px wide to match the complete control row. Both preview SVGs use `preserveAspectRatio="none"` to fill that width at their existing 110 px height. Labels and values wrap in the narrow columns, with Key frequency beneath the selection buttons. The default layout retains five columns on narrow viewports, allowing horizontal page scrolling.
+The main column uses a 1120 px maximum width. The preview card, tabbed control card, and Output card each have a 668 px maximum width and stay centered. Both preview SVGs use `preserveAspectRatio="none"` inside bordered plot frames at 120 px height. The preview card orders the plots, reference controls, transport, and preset bank. The control card uses accessible tabs with `role="tablist"`, `role="tab"`, and `role="tabpanel"`; only the selected panel is visible, and ArrowLeft/ArrowRight move between tabs. Tabs are Sine pitch env., Sine amplitude env., Noise amplitude env., and Tone. The selected tab uses a primary-container filled highlight. The Output card holds Output gain, Length, Fade out, and the Bounce .wav button in its header; its three sliders sit in one row above 720 px and stack below it.
 
-The app uses a 36 px header with a 14 px light-gray subheader below it and non-italic 13 px section titles. The subheader reads “An open source no-nonsense kick generator tool. It’s made of sine and noise, with some controls and handy referencing tools.” The click frequency label is “Click freq.” Inline spans give the title text a light-gray highlight with black letters on each wrapped line, with no added padding. Both gray treatments use `--reference` (#b8b8b8). Bounce .wav is left-aligned within Output.
+The app uses a TNR Bitmap header with a light-gray subheader below it. The subheader reads “An open source no-nonsense kick generator tool. It’s made of sine and noise, with some controls and handy referencing tools.” Card titles and tab labels use TNR Bitmap at 20 px. The click frequency label is “Click freq.” The readme link uses blue (#8ab4f8) and stays underlined.
 
 | Control | Range | Step | Default |
 | --- | --- | --- | --- |

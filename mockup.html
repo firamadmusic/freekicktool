@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FreeKickTool — Material 3 mockup</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+  <style>
+    /* Material 3 design tokens — dark scheme only */
+    @font-face {
+      font-family: "TNR Bitmap";
+      src: url("./fonts/tnrbitmap.ttf") format("truetype");
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: dark;
+
+      /* Color roles */
+      --md-sys-color-primary: #e3e2e6;
+      --md-sys-color-on-primary: #2c2d31;
+      --md-sys-color-primary-container: #45464b;
+      --md-sys-color-on-primary-container: #e3e2e6;
+      --md-sys-color-secondary: #c6c6cb;
+      --md-sys-color-on-secondary: #303033;
+      --md-sys-color-secondary-container: #3a3b40;
+      --md-sys-color-on-secondary-container: #e2e2e6;
+      --md-sys-color-tertiary: #cbc5d0;
+      --md-sys-color-on-tertiary: #333037;
+      --md-sys-color-tertiary-container: #4a464f;
+      --md-sys-color-on-tertiary-container: #e7e0eb;
+      --md-sys-color-error: #ffb4ab;
+      --md-sys-color-on-error: #690005;
+      --md-sys-color-surface: #121214;
+      --md-sys-color-on-surface: #e6e2e6;
+      --md-sys-color-surface-variant: #48464c;
+      --md-sys-color-on-surface-variant: #c9c5ca;
+      --md-sys-color-outline: #928f95;
+      --md-sys-color-outline-variant: #48464c;
+      --md-sys-color-surface-container-lowest: #0c0c0e;
+      --md-sys-color-surface-container-low: #1a1a1d;
+      --md-sys-color-surface-container: #1f1f22;
+      --md-sys-color-surface-container-high: #29292d;
+      --md-sys-color-surface-container-highest: #343438;
+      --md-sys-color-inverse-surface: #e6e2e6;
+      --md-sys-color-inverse-on-surface: #313033;
+      --md-sys-color-inverse-primary: #5b5c61;
+      --md-sys-color-scrim: #000000;
+
+      /* Shape */
+      --md-sys-shape-corner-none: 0;
+      --md-sys-shape-corner-extra-small: 0;
+      --md-sys-shape-corner-small: 0;
+      --md-sys-shape-corner-medium: 0;
+      --md-sys-shape-corner-large: 0;
+      --md-sys-shape-corner-extra-large: 0;
+      --md-sys-shape-corner-full: 0;
+
+      /* Spacing (8 dp system) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+
+      /* Motion */
+      --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+      --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+      --md-sys-motion-duration-short: 200ms;
+      --md-sys-motion-duration-medium: 300ms;
+
+      /* Typescale */
+      --md-sys-typescale-font: "Inter", sans-serif;
+      --md-sys-typescale-headline-small: 500 24px/32px var(--md-sys-typescale-font);
+      --md-sys-typescale-title-large: 500 22px/28px var(--md-sys-typescale-font);
+      --md-sys-typescale-title-medium: 600 16px/24px var(--md-sys-typescale-font);
+      --md-sys-typescale-title-small: 600 14px/20px var(--md-sys-typescale-font);
+      --md-sys-typescale-body-large: 400 16px/24px var(--md-sys-typescale-font);
+      --md-sys-typescale-body-medium: 400 14px/20px var(--md-sys-typescale-font);
+      --md-sys-typescale-body-small: 400 12px/16px var(--md-sys-typescale-font);
+      --md-sys-typescale-label-large: 500 14px/20px var(--md-sys-typescale-font);
+      --md-sys-typescale-label-medium: 500 12px/16px var(--md-sys-typescale-font);
+      --md-sys-typescale-label-small: 500 11px/16px var(--md-sys-typescale-font);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+      font: var(--md-sys-typescale-body-medium);
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: var(--space-4);
+    }
+
+    input[type="number"], input[type="text"] { -webkit-user-select: text; user-select: text; }
+
+    .app {
+      width: min(1120px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    /* Top area */
+    .top-bar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      padding: var(--space-2) var(--space-1) 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      margin: 0;
+      font-family: "TNR Bitmap", "Times New Roman", Times, serif;
+      font-weight: 500;
+      font-size: 34px;
+      line-height: 40px;
+      letter-spacing: 0.01em;
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .mockup-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: var(--md-sys-shape-corner-small);
+      background: var(--md-sys-color-tertiary-container);
+      color: var(--md-sys-color-on-tertiary-container);
+      font: var(--md-sys-typescale-label-small);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .subheader {
+      margin: 0;
+      max-width: 720px;
+      color: var(--md-sys-color-on-surface-variant);
+      font: var(--md-sys-typescale-body-large);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--md-sys-color-surface-container-low);
+      border-radius: var(--md-sys-shape-corner-large);
+      padding: var(--space-4);
+      min-width: 0;
+    }
+
+    .card-outlined {
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    .section-title {
+      margin: 0 0 var(--space-3);
+      font-family: "TNR Bitmap", "Times New Roman", Times, serif;
+      font-weight: 400;
+      font-size: 20px;
+      line-height: 28px;
+      letter-spacing: 0.01em;
+      color: var(--md-sys-color-on-surface);
+    }
+
+    /* Preview */
+    .preview-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      width: 100%;
+      max-width: 668px;
+      align-self: center;
+      background: var(--md-sys-color-surface-container);
+    }
+
+    .plot-frame {
+      position: relative;
+      border-radius: var(--md-sys-shape-corner-medium);
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      padding: var(--space-2);
+    }
+
+    .plot-frame + .plot-frame { margin-top: var(--space-2); }
+
+    .plot {
+      display: block;
+      width: 100%;
+      height: 120px;
+      overflow: visible;
+    }
+
+    .wave-generated { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 1.75; vector-effect: non-scaling-stroke; }
+    .wave-reference { fill: none; stroke: var(--md-sys-color-outline); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+    .spec-generated { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+    .spec-reference { fill: none; stroke: var(--md-sys-color-outline); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+    .spec-grid { stroke: var(--md-sys-color-outline-variant); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.7; }
+    .spec-grid-major { stroke: var(--md-sys-color-outline); }
+    .spec-grid-text { fill: var(--md-sys-color-on-surface-variant); font: 10px/1 var(--md-sys-typescale-font); }
+
+    .pitch-readouts {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .pitch-readout {
+      padding: 2px 8px;
+      border-radius: var(--md-sys-shape-corner-extra-small);
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-primary);
+      font: var(--md-sys-typescale-label-medium);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pitch-readout.reference { color: var(--md-sys-color-on-surface-variant); }
+
+    /* Buttons and chips */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      height: 40px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: var(--md-sys-shape-corner-full);
+      font-family: "TNR Bitmap", "Times New Roman", Times, serif;
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 20px;
+      letter-spacing: 0.01em;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
+        color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
+        box-shadow var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+    }
+
+    .button svg { display: block; width: 16px; height: 16px; }
+
+    .button-filled {
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+    }
+
+    .button-filled:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent); }
+
+    .button-tonal {
+      background: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    .button-tonal:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--md-sys-color-secondary) 14%, transparent); }
+
+    .button-outlined {
+      background: transparent;
+      color: var(--md-sys-color-primary);
+      border: 1px solid var(--md-sys-color-outline);
+    }
+
+    .button-outlined:hover { background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent); }
+
+    .button-text {
+      background: transparent;
+      color: var(--md-sys-color-primary);
+      padding: 0 12px;
+    }
+
+    .button-text:hover { background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent); }
+
+    .button:disabled { opacity: 0.38; cursor: default; box-shadow: none; }
+
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface-variant);
+      cursor: pointer;
+      transition: background var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+    }
+
+    .icon-button:hover { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); }
+
+    .icon-button[aria-pressed="true"] {
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+    }
+
+    .icon-button svg { display: block; width: 18px; height: 18px; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--md-sys-color-outline);
+      border-radius: var(--md-sys-shape-corner-small);
+      background: transparent;
+      color: var(--md-sys-color-on-surface-variant);
+      font-family: "TNR Bitmap", "Times New Roman", Times, serif;
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 20px;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: background var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+    }
+
+    .chip svg { width: 16px; height: 16px; display: block; }
+
+    .chip:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+
+    .chip[aria-pressed="true"] {
+      background: var(--md-sys-color-secondary-container);
+      border-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    .chip .eye-closed { display: none; }
+    .chip[aria-pressed="false"] .eye-open { display: none; }
+    .chip[aria-pressed="false"] .eye-closed { display: inline; }
+
+    .button:focus-visible,
+    .icon-button:focus-visible,
+    .chip:focus-visible,
+    .slot:focus-visible,
+    .stepper:focus-visible,
+    .curve:focus-visible,
+    input[type="range"]:focus-visible,
+    input[type="number"]:focus-visible {
+      outline: 2px solid var(--md-sys-color-primary);
+      outline-offset: 2px;
+    }
+
+    /* Reference controls row */
+    .reference-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      padding-top: var(--space-1);
+    }
+
+    .spacer { flex: 1 1 auto; }
+
+    /* Transport */
+    .transport {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+
+    .transport .button,
+    .transport .icon-button { height: 44px; }
+
+    .transport .icon-button { width: 44px; }
+
+    .play-button {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--md-sys-shape-corner-large);
+      padding: 0;
+    }
+
+    .play-button svg { width: 18px; height: 18px; }
+
+    .bpm-field {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--md-sys-color-outline);
+      border-radius: var(--md-sys-shape-corner-small);
+      background: var(--md-sys-color-surface-container-lowest);
+      color: var(--md-sys-color-on-surface-variant);
+      font: var(--md-sys-typescale-label-medium);
+    }
+
+    .bpm-field input {
+      width: 52px;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--md-sys-color-on-surface);
+      font: var(--md-sys-typescale-body-large);
+    }
+
+    .bpm-field:focus-within { border-color: var(--md-sys-color-primary); }
+
+    /* Presets */
+    .preset-bank {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+
+    .preset-slots {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .slot {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--md-sys-color-outline);
+      border-radius: var(--md-sys-shape-corner-full);
+      background: transparent;
+      color: var(--md-sys-color-on-surface-variant);
+      font-family: "TNR Bitmap", "Times New Roman", Times, serif;
+      font-weight: 400;
+      font-size: 14px;
+      line-height: 20px;
+      cursor: pointer;
+    }
+
+    .slot[data-filled="true"] { border-color: var(--md-sys-color-primary); color: var(--md-sys-color-primary); }
+
+    .slot[aria-pressed="true"] {
+      background: var(--md-sys-color-primary);
+      border-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+    }
+
+    .preset-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .preset-actions .button { height: 36px; padding: 0 14px; }
+
+    /* Tabbed controls card */
+    .control-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      width: 100%;
+      max-width: 668px;
+      align-self: center;
+    }
+
+    .tab-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-1);
+      margin-bottom: var(--space-3);
+    }
+
+    .tab {
+      padding: 6px 16px;
+      border: 0;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: transparent;
+      color: var(--md-sys-color-on-surface-variant);
+      font-family: "TNR Bitmap", "Times New Roman", Times, serif;
+      font-weight: 400;
+      font-size: 20px;
+      line-height: 28px;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
+        background var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+    }
+
+    .tab:hover { color: var(--md-sys-color-on-surface); background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+
+    .tab[aria-selected="true"] {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+    }
+
+    .tab[aria-selected="true"]:hover {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+    }
+
+    .tab:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+
+    .tab-panel[hidden] { display: none; }
+
+    /* Output card */
+    .output-card {
+      width: 100%;
+      max-width: 668px;
+      align-self: center;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+
+    .card-head .section-title { margin: 0; }
+
+    .card-head .button {
+      height: auto;
+      padding: 8px 20px;
+      font-size: 20px;
+      line-height: 28px;
+    }
+
+    .output-rows {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .output-rows .control-row { padding: 0; border-bottom: 0; }
+
+    .control-row {
+      padding: var(--space-2) 0 var(--space-3);
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    .control-row:first-of-type { padding-top: 0; }
+    .control-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .control-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-bottom: var(--space-2);
+    }
+
+    .control-label {
+      position: relative;
+      font: var(--md-sys-typescale-label-large);
+      color: var(--md-sys-color-on-surface);
+      cursor: help;
+    }
+
+    .control-label::after {
+      content: attr(data-help);
+      position: absolute;
+      z-index: 30;
+      top: calc(100% + 8px);
+      left: 0;
+      width: max-content;
+      max-width: 240px;
+      padding: 8px 10px;
+      border-radius: var(--md-sys-shape-corner-extra-small);
+      background: var(--md-sys-color-inverse-surface);
+      color: var(--md-sys-color-inverse-on-surface);
+      font: var(--md-sys-typescale-body-small);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+    }
+
+    .control-label:hover::after,
+    .control-label:focus-visible::after { opacity: 1; visibility: visible; }
+
+    output {
+      color: var(--md-sys-color-on-surface-variant);
+      font: var(--md-sys-typescale-label-medium);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* MD3 standard slider: 4 px track, 20 px handle, state layer on hover/focus/press */
+    input[type="range"] {
+      --range-progress: 0%;
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 32px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: linear-gradient(
+        to right,
+        var(--md-sys-color-primary) 0,
+        var(--md-sys-color-primary) var(--range-progress),
+        var(--md-sys-color-surface-container-highest) var(--range-progress),
+        var(--md-sys-color-surface-container-highest) 100%
+      );
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      margin-top: -8px;
+      border: 0;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-primary);
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+      transition: box-shadow var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb {
+      box-shadow: 0 0 0 10px color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+    }
+
+    input[type="range"]:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 10px color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent);
+    }
+
+    input[type="range"]:active::-webkit-slider-thumb {
+      box-shadow: 0 0 0 10px color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 4px;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-surface-container-highest);
+    }
+
+    input[type="range"]::-moz-range-progress {
+      height: 4px;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-primary);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-primary);
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+      transition: box-shadow var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+    }
+
+    input[type="range"]:hover::-moz-range-thumb {
+      box-shadow: 0 0 0 10px color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+    }
+
+    input[type="range"]:focus-visible::-moz-range-thumb {
+      box-shadow: 0 0 0 10px color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent);
+    }
+
+    input[type="range"]:active::-moz-range-thumb {
+      box-shadow: 0 0 0 10px color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent);
+    }
+
+    /* Key control */
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-bottom: var(--space-1);
+    }
+
+    .stepper {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      font-family: "TNR Bitmap", "Times New Roman", Times, serif;
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 20px;
+      cursor: pointer;
+    }
+
+    .stepper:hover { background: var(--md-sys-color-surface-container-highest); }
+
+    .key-value {
+      min-width: 40px;
+      text-align: center;
+      font: var(--md-sys-typescale-headline-small);
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .key-frequency {
+      margin-left: var(--space-1);
+      color: var(--md-sys-color-on-surface-variant);
+      font: var(--md-sys-typescale-label-medium);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Curve editor */
+    .curve-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .curve {
+      display: block;
+      width: 52px;
+      height: 52px;
+      border-radius: var(--md-sys-shape-corner-small);
+      background: var(--md-sys-color-surface-container-lowest);
+      border: 1px solid var(--md-sys-color-outline);
+      cursor: move;
+      touch-action: none;
+    }
+
+    .curve path { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+    .curve rect { fill: var(--md-sys-color-primary); stroke: var(--md-sys-color-surface); stroke-width: 1; }
+
+    .curve-hint {
+      color: var(--md-sys-color-on-surface-variant);
+      font: var(--md-sys-typescale-label-small);
+      line-height: 1.4;
+    }
+
+    /* Output section actions */
+    .guide-link {
+      margin: 0;
+      padding: var(--space-1) var(--space-1) var(--space-4);
+      color: #8ab4f8;
+      font: var(--md-sys-typescale-label-large);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .guide-link:visited { color: #8ab4f8; }
+
+    @media (max-width: 720px) {
+      .output-rows { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: var(--space-2); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top-bar">
+      <div class="brand-row">
+        <h1 class="brand">FreeKickTool</h1>
+        <span class="mockup-badge">Material 3 mockup</span>
+      </div>
+      <p class="subheader">An open source no-nonsense kick generator tool. It’s made of sine and noise, with some controls and handy referencing tools.</p>
+    </header>
+
+    <section class="card preview-card" aria-label="Waveform and spectrum preview">
+      <div class="plot-frame">
+        <svg class="plot" viewBox="0 0 640 120" preserveAspectRatio="none" role="img" aria-label="Preview of the generated kick waveform">
+          <line x1="0" x2="640" y1="60" y2="60" class="spec-grid"></line>
+          <path id="wave-reference" class="wave-reference" d=""></path>
+          <path id="wave-generated" class="wave-generated" d=""></path>
+        </svg>
+      </div>
+      <div class="plot-frame">
+        <svg class="plot" id="spectrum" viewBox="0 0 640 120" preserveAspectRatio="none" role="img" aria-label="Spectrum preview">
+          <g id="spectrum-grid"></g>
+          <path id="spec-reference" class="spec-reference" d=""></path>
+          <path id="spec-generated" class="spec-generated" d=""></path>
+        </svg>
+        <div class="pitch-readouts">
+          <div class="pitch-readout">FreeKickTool · 63.4 Hz</div>
+          <div class="pitch-readout reference">Reference · 58.2 Hz</div>
+        </div>
+      </div>
+
+      <div class="reference-controls">
+        <button class="button button-tonal" type="button" data-help="Nothing is uploaded. Everything stays local in your browser.">Load reference</button>
+        <button class="icon-button" type="button" aria-label="Clear reference" title="Clear reference">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+        </button>
+        <button class="icon-button" type="button" aria-label="Play reference" title="Play reference" aria-keyshortcuts="R">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8a6 6 0 0 1 12 0v4a2 2 0 0 1-2 2h-1V8h3M2 8h3v6H4a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="miter"></path></svg>
+        </button>
+        <span class="spacer"></span>
+        <button class="chip" type="button" aria-pressed="true" aria-label="Hide FreeKickTool visuals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><g class="eye-open"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></g><g class="eye-closed"><path d="m3 3 18 18M9 5.5A12 12 0 0 1 12 5c6.5 0 10 7 10 7a19 19 0 0 1-3 4M6 6a22 22 0 0 0-4 6s3.5 7 10 7c2 0 3.7-.6 5-1.5M10 10a3 3 0 0 0 4 4"></path></g></svg>
+          <span>FKT</span>
+        </button>
+        <button class="chip" type="button" aria-pressed="true" aria-label="Hide reference visuals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><g class="eye-open"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></g><g class="eye-closed"><path d="m3 3 18 18M9 5.5A12 12 0 0 1 12 5c6.5 0 10 7 10 7a19 19 0 0 1-3 4M6 6a22 22 0 0 0-4 6s3.5 7 10 7c2 0 3.7-.6 5-1.5M10 10a3 3 0 0 0 4 4"></path></g></svg>
+          <span>REF</span>
+        </button>
+      </div>
+
+      <div class="transport">
+        <button class="button button-filled play-button" type="button" aria-label="Play" aria-keyshortcuts="F" title="Play (F)">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5 10 6 3 10.5Z" fill="currentColor"></path></svg>
+        </button>
+        <label class="bpm-field" for="bpm">
+          <span class="control-label" tabindex="0" data-help="Sets the loop tempo. More shortens the time between kicks; less leaves more time between kicks.">BPM</span>
+          <input id="bpm" type="number" min="30" max="300" value="120" inputmode="numeric">
+        </label>
+        <button class="icon-button" id="loop" type="button" aria-label="Loop at BPM" aria-pressed="false" title="Loop at BPM">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="m16 3 4 4-4 4M20 7H7a4 4 0 0 0-4 4m5 10-4-4 4-4M4 17h13a4 4 0 0 0 4-4"></path></svg>
+        </button>
+        <button class="button button-text" type="button">Reset</button>
+      </div>
+
+      <div class="preset-bank" aria-label="Preset bank">
+        <div class="preset-slots">
+          <button class="slot" type="button" data-filled="true" aria-pressed="true">1</button>
+          <button class="slot" type="button" data-filled="true" aria-pressed="false">2</button>
+          <button class="slot" type="button" data-filled="false" aria-pressed="false">3</button>
+          <button class="slot" type="button" data-filled="false" aria-pressed="false">4</button>
+          <button class="slot" type="button" data-filled="false" aria-pressed="false">5</button>
+          <button class="slot" type="button" data-filled="false" aria-pressed="false">6</button>
+        </div>
+        <span class="spacer"></span>
+        <div class="preset-actions">
+          <button class="button button-tonal" type="button" data-help="Stores the current kick settings in the selected preset slot.">SAV</button>
+          <button class="button button-outlined" type="button" data-help="Clears the selected preset slot. The current kick settings remain unchanged.">DEL</button>
+          <button class="button button-outlined" type="button" data-help="Downloads all six preset slots in one FreeKickTool JSON file.">EXP</button>
+          <button class="button button-outlined" type="button" data-help="Imports six preset slots from a FreeKickTool JSON file.">IMP</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card control-card" aria-label="Controls">
+      <div class="tab-list" role="tablist" aria-label="Control groups">
+        <button class="tab" type="button" role="tab" id="tab-pitch" aria-controls="panel-pitch" aria-selected="true">Sine pitch env.</button>
+        <button class="tab" type="button" role="tab" id="tab-body" aria-controls="panel-body" aria-selected="false" tabindex="-1">Sine amplitude env.</button>
+        <button class="tab" type="button" role="tab" id="tab-click" aria-controls="panel-click" aria-selected="false" tabindex="-1">Noise amplitude env.</button>
+        <button class="tab" type="button" role="tab" id="tab-tone" aria-controls="panel-tone" aria-selected="false" tabindex="-1">Tone</button>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-pitch" aria-labelledby="tab-pitch">
+        <div class="control-row">
+          <div class="key-row">
+            <button class="stepper" id="key-down" type="button" aria-label="Lower key">−</button>
+            <output class="key-value" id="key-name">E1</output>
+            <button class="stepper" id="key-up" type="button" aria-label="Raise key">+</button>
+          </div>
+          <span class="key-frequency" id="key-frequency">41.2 Hz</span>
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="pitch-amount" data-help="Sets how far above the selected Key the sine oscillator starts.">Amount</label>
+            <output data-for="pitch-amount">+24 st</output>
+          </div>
+          <input id="pitch-amount" type="range" min="0" max="48" step="1" value="24" data-default="24" data-prefix="+" data-unit=" st">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="pitch-time" data-help="Sets how long the sine oscillator takes to fall to the selected Key.">Time</label>
+            <output data-for="pitch-time">45 ms</output>
+          </div>
+          <input id="pitch-time" type="range" min="1" max="250" step="1" value="45" data-default="45" data-unit=" ms">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <span class="control-label" tabindex="0" data-help="Drag horizontally and vertically to bend the pitch drop. Double-click to reset.">Curve</span>
+          </div>
+          <div class="curve-wrap">
+            <svg class="curve" id="pitch-curve" viewBox="0 0 48 48" tabindex="0" role="slider" aria-label="Sine pitch curve shape" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+              <path></path><rect width="8" height="8"></rect>
+            </svg>
+            <span class="curve-hint">Drag to shape.<br>Double-click resets.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-body" aria-labelledby="tab-body" hidden>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="body-attack" data-help="Sets how quickly the sine body reaches full level.">Attack</label>
+            <output data-for="body-attack">1 ms</output>
+          </div>
+          <input id="body-attack" type="range" min="0" max="100" step="1" value="1" data-default="1" data-unit=" ms">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="body-decay" data-help="Sets how long the sine body rings out.">Decay</label>
+            <output data-for="body-decay">500 ms</output>
+          </div>
+          <input id="body-decay" type="range" min="20" max="2000" step="1" value="500" data-default="500" data-unit=" ms">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <span class="control-label" tabindex="0" data-help="Drag horizontally and vertically to bend the decay. Double-click to reset.">Curve</span>
+          </div>
+          <div class="curve-wrap">
+            <svg class="curve" id="body-curve" viewBox="0 0 48 48" tabindex="0" role="slider" aria-label="Sine amplitude decay curve shape" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+              <path></path><rect width="8" height="8"></rect>
+            </svg>
+            <span class="curve-hint">Drag to shape.<br>Double-click resets.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-click" aria-labelledby="tab-click" hidden>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="click-frequency" data-help="Sets the center frequency of the noise band-pass filter.">Click freq.</label>
+            <output data-for="click-frequency">3500 Hz</output>
+          </div>
+          <input id="click-frequency" type="range" min="300" max="10000" step="100" value="3500" data-default="3500" data-unit=" Hz">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="click-width" data-help="Sets the width of the noise band around Click freq.">Click width</label>
+            <output data-for="click-width">1 oct</output>
+          </div>
+          <input id="click-width" type="range" min="0.25" max="4" step="0.25" value="1" data-default="1" data-unit=" oct">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="click-level" data-help="Sets the volume of the noise click.">Click level</label>
+            <output data-for="click-level">−32 dB</output>
+          </div>
+          <input id="click-level" type="range" min="-60" max="0" step="1" value="-32" data-default="-32" data-unit=" dB">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="click-attack" data-help="Sets how quickly the noise click reaches full level.">Attack</label>
+            <output data-for="click-attack">1 ms</output>
+          </div>
+          <input id="click-attack" type="range" min="0" max="50" step="1" value="1" data-default="1" data-unit=" ms">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="click-decay" data-help="Sets how long the noise click lasts.">Decay</label>
+            <output data-for="click-decay">25 ms</output>
+          </div>
+          <input id="click-decay" type="range" min="1" max="250" step="1" value="25" data-default="25" data-unit=" ms">
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-tone" aria-labelledby="tab-tone" hidden>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="drive" data-help="At 0%, saturation is bypassed. Above 0%, adds harmonics and density.">Drive</label>
+            <output data-for="drive">20%</output>
+          </div>
+          <input id="drive" type="range" min="0" max="100" step="1" value="20" data-default="20" data-unit="%">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="eq-frequency" data-help="Sets the center frequency of the bell EQ after Drive.">Band EQ</label>
+            <output data-for="eq-frequency">120 Hz</output>
+          </div>
+          <input id="eq-frequency" type="range" min="20" max="1000" step="1" value="120" data-default="120" data-unit=" Hz">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="eq-q" data-help="Sets the bell EQ width. Higher Q targets a narrower band.">Band Q</label>
+            <output data-for="eq-q">2</output>
+          </div>
+          <input id="eq-q" type="range" min="0.1" max="10" step="0.1" value="2" data-default="2" data-decimals="1">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="eq-gain" data-help="Boosts or cuts the band around the Band EQ frequency.">Band gain</label>
+            <output data-for="eq-gain">0 dB</output>
+          </div>
+          <input id="eq-gain" type="range" min="-6" max="6" step="0.1" value="0" data-default="0" data-unit=" dB" data-decimals="1">
+        </div>
+      </div>
+    </section>
+
+    <section class="card output-card" aria-labelledby="output-title">
+      <div class="card-head">
+        <h2 class="section-title" id="output-title">Output</h2>
+        <button class="button button-filled" type="button">Bounce .wav</button>
+      </div>
+      <div class="output-rows">
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="output" data-help="Sets the final playback and export level in 0.1 dB steps.">Output gain</label>
+            <output data-for="output">0.0 dB</output>
+          </div>
+          <input id="output" type="range" min="-36" max="6" step="0.1" value="0" data-default="0" data-unit=" dB" data-decimals="1">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="length" data-help="Sets the exact duration used for playback and the exported WAV.">Length</label>
+            <output data-for="length">600 ms</output>
+          </div>
+          <input id="length" type="range" min="100" max="2000" step="1" value="600" data-default="600" data-unit=" ms">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="fade-out" data-help="Applies a linear fade at the end of Length.">Fade out</label>
+            <output data-for="fade-out">10 ms</output>
+          </div>
+          <input id="fade-out" type="range" min="0" max="200" step="1" value="10" data-default="10" data-unit=" ms">
+        </div>
+      </div>
+    </section>
+
+    <a class="guide-link" href="readme.html" target="_blank" rel="noopener noreferrer">readme</a>
+  </main>
+
+  <script>
+    // Mockup-only visual behavior. No audio, no storage, no live app code.
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+    function minify(value) {
+      return String(String(value).replace('−', '-'));
+    }
+
+    function formatValue(input) {
+      const value = Number(input.dataset.decimals || 0) === 0 ? Math.round(Number(input.value)) : Number(input.value).toFixed(Number(input.dataset.decimals));
+      const formatted = String(value).replace('-', '−');
+      const prefix = input.dataset.prefix || '';
+      return `${value < 0 ? '' : prefix}${formatted}${input.dataset.unit || ''}`;
+    }
+
+    function updateRange(input) {
+      const min = Number(input.min);
+      const max = Number(input.max);
+      const progress = ((Number(input.value) - min) / (max - min)) * 100;
+      input.style.setProperty('--range-progress', `${progress}%`);
+      const output = document.querySelector(`output[data-for="${input.id}"]`);
+      if (output) output.textContent = formatValue(input);
+    }
+
+    $$('input[type="range"]').forEach((input) => {
+      updateRange(input);
+      input.addEventListener('input', () => updateRange(input));
+      input.addEventListener('dblclick', () => {
+        input.value = input.dataset.default;
+        updateRange(input);
+      });
+    });
+
+    // Key stepper
+    const notes = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+    let keyMidi = 28;
+    function renderKey() {
+      $('#key-name').textContent = `${notes[keyMidi % 12]}${Math.floor(keyMidi / 12) - 1}`;
+      $('#key-frequency').textContent = `${(440 * 2 ** ((keyMidi - 69) / 12)).toFixed(1)} Hz`;
+    }
+    $('#key-down').addEventListener('click', () => { keyMidi = Math.max(24, keyMidi - 1); renderKey(); });
+    $('#key-up').addEventListener('click', () => { keyMidi = Math.min(35, keyMidi + 1); renderKey(); });
+
+    // Tabs
+    const tabs = $$('.tab');
+    function selectTab(tab) {
+      tabs.forEach((item) => {
+        const selected = item === tab;
+        item.setAttribute('aria-selected', String(selected));
+        item.tabIndex = selected ? 0 : -1;
+        document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+      });
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectTab(tab));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        const step = event.key === 'ArrowRight' ? 1 : -1;
+        const next = tabs[(index + step + tabs.length) % tabs.length];
+        selectTab(next);
+        next.focus();
+      });
+    });
+
+    // Toggles
+    $$('[aria-pressed]').forEach((button) => {
+      if (button.classList.contains('slot')) {
+        button.addEventListener('click', () => {
+          $$('.slot').forEach((slot) => slot.setAttribute('aria-pressed', String(slot === button)));
+        });
+        return;
+      }
+      button.addEventListener('click', () => {
+        const next = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', String(next));
+      });
+    });
+
+    // Curve editors (same curve math as the app)
+    function curveScale(shape) { return 2 ** (shape * 3 / 100); }
+    function curveExponent(vertical) { return 2 ** (-vertical * 2 / 100); }
+    function fall(progress, scale, exponent) {
+      const level = Math.exp(-progress);
+      return (level / (level + (1 - level) / scale)) ** exponent;
+    }
+
+    const curves = {
+      'pitch-curve': { shape: 0, vertical: 0 },
+      'body-curve': { shape: 0, vertical: 0 }
+    };
+
+    function drawCurve(id) {
+      const graph = document.getElementById(id);
+      const state = curves[id];
+      const scale = curveScale(state.shape);
+      const exponent = curveExponent(state.vertical);
+      const pad = 6;
+      const size = 48 - pad * 2;
+      const bottom = 48 - pad;
+      const points = [];
+      for (let i = 0; i <= 32; i += 1) {
+        const progress = (i / 32) * 5.5;
+        const x = pad + (i / 32) * size;
+        const y = bottom - size * fall(progress, scale, exponent);
+        points.push(`${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`);
+      }
+      graph.querySelector('path').setAttribute('d', points.join(' '));
+      const handleX = pad + size * Math.log1p(3 * scale) / Math.log1p(3) * 0.45;
+      const handleY = bottom - size * 0.25 ** exponent;
+      const handle = graph.querySelector('rect');
+      handle.setAttribute('x', String(handleX - 4));
+      handle.setAttribute('y', String(handleY - 4));
+      graph.setAttribute('aria-valuenow', String(state.shape));
+    }
+
+    Object.keys(curves).forEach((id) => {
+      const graph = document.getElementById(id);
+      const state = curves[id];
+      let drag = null;
+      drawCurve(id);
+      graph.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || drag) return;
+        graph.setPointerCapture(event.pointerId);
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, shape: state.shape, vertical: state.vertical };
+      });
+      graph.addEventListener('pointermove', (event) => {
+        if (drag?.id !== event.pointerId) return;
+        const clamp = (value) => Math.round(Math.max(-100, Math.min(100, value)));
+        state.shape = clamp(drag.shape + (event.clientX - drag.x) * 3);
+        state.vertical = clamp(drag.vertical - (event.clientY - drag.y) * 3);
+        drawCurve(id);
+      });
+      graph.addEventListener('lostpointercapture', (event) => {
+        if (drag?.id === event.pointerId) drag = null;
+      });
+      graph.addEventListener('dblclick', () => { state.shape = 0; state.vertical = 0; drawCurve(id); });
+    });
+
+    // Static mock plots
+    function drawPlots() {
+      const width = 640;
+      const height = 120;
+      const center = height / 2;
+      const wave = [];
+      const refWave = [];
+      const generatedSpectrum = [];
+      const referenceSpectrum = [];
+
+      for (let i = 0; i < 320; i += 1) {
+        const t = i / 319;
+        const env = Math.exp(-5 * t);
+        const sample = Math.sin(2 * Math.PI * (34 - 20 * t) * t * 6) * env * 0.85;
+        const refSample = Math.sin(2 * Math.PI * 31 * t * 6 + 0.4) * Math.exp(-6 * t) * 0.65;
+        const x = t * width;
+        wave.push(`${i ? 'L' : 'M'}${x.toFixed(2)} ${(center - sample * center).toFixed(2)}`);
+        refWave.push(`${i ? 'L' : 'M'}${x.toFixed(2)} ${(center - refSample * center).toFixed(2)}`);
+
+        const f = 20 * Math.pow(1000, t);
+        const genLevel = 0.92 * Math.exp(-((Math.log(f / 55)) ** 2) / 0.35) + 0.35 * Math.exp(-((Math.log(f / 1800)) ** 2) / 0.09) + 0.06;
+        const refLevel = 0.6 * Math.exp(-((Math.log(f / 58)) ** 2) / 0.3) + 0.18 * Math.exp(-((Math.log(f / 900)) ** 2) / 0.2) + 0.05;
+        generatedSpectrum.push(`${i ? 'L' : 'M'}${x.toFixed(2)} ${(height - Math.min(1, genLevel) * height).toFixed(2)}`);
+        referenceSpectrum.push(`${i ? 'L' : 'M'}${x.toFixed(2)} ${(height - Math.min(1, refLevel) * height).toFixed(2)}`);
+      }
+
+      $('#wave-generated').setAttribute('d', wave.join(' '));
+      $('#wave-reference').setAttribute('d', refWave.join(' '));
+      $('#spec-generated').setAttribute('d', generatedSpectrum.join(' '));
+      $('#spec-reference').setAttribute('d', referenceSpectrum.join(' '));
+
+      const grid = $('#spectrum-grid');
+      const namespace = 'http://www.w3.org/2000/svg';
+      const labels = [[100, '100Hz'], [1000, '1kHz'], [10000, '10kHz']];
+      const labelMap = new Map(labels);
+      for (let exponent = 1; exponent <= 4; exponent += 1) {
+        for (let multiplier = 1; multiplier <= 9; multiplier += 1) {
+          const hz = multiplier * 10 ** exponent;
+          if (hz < 20 || hz > 20000) continue;
+          const x = (Math.log(hz / 20) / Math.log(1000)) * width;
+          const line = document.createElementNS(namespace, 'line');
+          const major = labelMap.has(hz);
+          line.setAttribute('x1', x.toFixed(2));
+          line.setAttribute('x2', x.toFixed(2));
+          line.setAttribute('y1', '0');
+          line.setAttribute('y2', String(height));
+          line.setAttribute('class', `spec-grid${major ? ' spec-grid-major' : ''}`);
+          grid.append(line);
+          if (major) {
+            const text = document.createElementNS(namespace, 'text');
+            text.setAttribute('x', String(Math.min(width - 44, x + 6)));
+            text.setAttribute('y', '12');
+            text.setAttribute('class', 'spec-grid-text');
+            text.textContent = labelMap.get(hz);
+            grid.append(text);
+          }
+        }
+      }
+    }
+
+    drawPlots();
+    renderKey();
+  </script>
+</body>
+</html>

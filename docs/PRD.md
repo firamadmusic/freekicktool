@@ -21,8 +21,8 @@ FreeKickTool is a personal, local browser instrument for shaping and bouncing el
 | Area | Required behavior |
 | --- | --- |
 | Fixed tuning | Key selects the sine body’s base note from C1 to B1 using − and + buttons. Show the note and frequency. Default to E1, displayed as 41.2 Hz. |
-| Sine pitch | Keep Key, Amount, and Time directly editable. A 32 × 32 px Curve editor shapes the pitch drop relative to Key. |
-| Sine amplitude | Keep Attack and Decay directly editable. A second 32 × 32 px Curve editor shapes the decay after the attack. |
+| Sine pitch | Keep Key, Amount, and Time directly editable. A 52 × 52 px Curve editor shapes the pitch drop relative to Key. |
+| Sine amplitude | Keep Attack and Decay directly editable. A second 52 × 52 px Curve editor shapes the decay after the attack. |
 | Curve interaction | Show a square handle on each graph. Drag horizontally and vertically to bend the envelope. Left or down brings the fall forward, and right or up holds more level. Double-click resets both axes. Keep Amount, Time, Attack, and Decay at their selected values while shaping. Show explanatory help on each Curve label. |
 | Noise click | Shape the transient with Click level, Click frequency, Click width, Attack, and Decay. Default to −32 dB, 3,500 Hz, 1 oct, 1 ms, and 25 ms respectively. The click frequency is independent of Key. |
 | Tone | Provide Drive followed by a bell EQ with Band EQ, Band Q, and Band gain. Drive at 0% bypasses saturation. Band EQ defaults to 120 Hz with a 20–1,000 Hz range. Band Q defaults to 2 with a 0.1–10 range. Band gain defaults to 0 dB with a −6 to +6 dB range. Process the EQ after Drive and before Output gain. |
@@ -40,15 +40,17 @@ Use the 🥁 drum emoji as the browser site icon for the app and HTML readme.
 
 Disable selection of interface text. Allow selection inside editable values so users can replace typed numbers.
 
-Outline the spectrum analyzer with a thin gray line matching its minor frequency grid.
+Frame the spectrum analyzer with a thin gray border matching its minor frequency grid.
 
 Center button text vertically and horizontally. FKT and REF use their labels and eye states without tooltips.
 
 Order the reference controls as Load reference, an X icon to clear the sample, the headphone listen button, FKT, and REF.
 
-Use a black background, grayscale controls, and white text. Use Google Fonts Inter throughout the interface except for the FreeKickTool header, which retains the bundled TNR Bitmap font. Keep the interface top-left aligned with square-edged controls, useful labels, and contextual help. Range sliders use a slim 4 × 15 px vertical rectangular thumb. Under the waveform and spectrum, show the reference controls, synth transport, and preset row in that order. The default layout uses five 100 px columns for Sine pitch envelope, Sine amplitude envelope, Noise amplitude envelope, Tone, and Output. Keep the columns in one row and span the waveform and spectrum across their full combined width of 636 px, including gaps. The panel is 668 px wide including side padding and 34 px column gaps.
+Use the Material 3 dark theme with neutral monochrome tokens. Use Google Fonts Inter for interface text. Use the bundled TNR Bitmap font for the FreeKickTool header, card titles, tab labels, and button labels. All corners stay square. Use contextual help on labels and preset buttons. Range sliders use the Material 3 standard style: 4 px track, 20 px handle, and a state layer on hover, focus, and press.
 
-Use a 36 px app header with the light-gray subheader “An open source no-nonsense kick generator tool. It’s made of sine and noise, with some controls and handy referencing tools.” Section titles use non-italic 13 px black text on light-gray inline highlights. Shorten the click frequency label to Click freq., use a two-arrow Repeat icon, and left-align Bounce .wav. A blue, underlined lowercase readme link at the bottom opens the browser-readable `readme.html` usage guide in a new tab. That guide contains only the README.md TLDR introduction and Using the instrument section, synchronized whenever README.md changes. The HTML guide uses a white background and black text, with underlined blue links.
+Center the main column. Show a top header, then a waveform and spectrum preview card, a tabbed control card, and an Output card. Each of the three cards has a maximum width of 668 px and stays centered. Inside the preview card, show two framed plots, then the reference controls row, the transport row, and the preset bank. Inside the preview, the reference controls are Load reference, an X clear icon, a headphone play icon, FKT, and REF. The transport holds the Play button, BPM field, Loop icon button, and Reset text button at one height.
+
+The control card has four tabs: Sine pitch env., Sine amplitude env., Noise amplitude env., and Tone. Only the selected tab panel shows. The selected tab has a filled highlight in the primary-container color. The Output card holds Output gain, Length, and Fade out in one row on wide screens, with the Bounce .wav button in the card header. Shorten the click frequency label to Click freq. A blue, underlined lowercase readme link at the bottom opens the browser-readable `readme.html` usage guide in a new tab. That guide contains only the README.md TLDR introduction and Using the instrument section, synchronized whenever README.md changes. The HTML guide uses a white background and black text, with underlined blue links.
 
 ## Scope boundaries
 
