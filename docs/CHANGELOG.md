@@ -132,6 +132,8 @@ Entries run oldest to newest in 24-hour WIB (Asia/Jakarta). When an entry groups
 
 | 2026-12-16 17:06 WIB | Light waveform and spectrum plots | Changed only the waveform and spectrum plot frames in `styles.css` to a light scheme: white background with black traces. Reference overlays, grid lines, labels, and pitch readouts use gray and black tones that stay readable on white. The rest of the live app stays dark, and `mockup.html` is unchanged. Updated `docs/PRD.md` and `docs/TECHNICAL_SPEC.md`. |
 
+| 2026-12-16 17:13 WIB | Medium blue reference traces | Set the reference waveform, reference spectrum, and reference pitch readout in the preview plots to medium blue (`#1565c0`) so they stand out from the black generated traces on white. Updated `docs/PRD.md` and `docs/TECHNICAL_SPEC.md`. |
+
 ## Unreleased proposals
 
 | Priority | Proposed change | Acceptance target |
