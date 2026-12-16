@@ -130,6 +130,8 @@ Entries run oldest to newest in 24-hour WIB (Asia/Jakarta). When an entry groups
 
 | 2026-12-16 14:58 WIB | Live app aligned to mockup | Removed remaining visual differences between `index.html`/`styles.css` and `mockup.html`: second plot frame top margin, waveform center guide line, hidden spectrum peak trace, 48×48 curve geometry with 8-unit handle at the mockup position, plain empty preset slots, no button tooltips, 18 px reference icons, full-row readme link, and minor CSS parity cleanup. Updated the stale curve constants in `js/ui.js`; audio, presets, drag/keyboard curve behavior, shortcuts, and storage are unchanged. Updated `docs/TECHNICAL_SPEC.md`. |
 
+| 2026-12-16 17:06 WIB | Light waveform and spectrum plots | Changed only the waveform and spectrum plot frames in `styles.css` to a light scheme: white background with black traces. Reference overlays, grid lines, labels, and pitch readouts use gray and black tones that stay readable on white. The rest of the live app stays dark, and `mockup.html` is unchanged. Updated `docs/PRD.md` and `docs/TECHNICAL_SPEC.md`. |
+
 ## Unreleased proposals
 
 | Priority | Proposed change | Acceptance target |

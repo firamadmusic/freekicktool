@@ -161,11 +161,18 @@ input[type="number"], input[type="text"] { -webkit-user-select: text; user-selec
   background: var(--md-sys-color-surface-container);
 }
 
+/* Waveform and spectrum plots use a light scheme inside the dark UI */
 .plot-frame {
+  --plot-paper: #ffffff;
+  --plot-ink: #000000;
+  --plot-reference: #5f5f5f;
+  --plot-grid: #c8c8c8;
+  --plot-grid-major: #9a9a9a;
+  --plot-label: #3a3a3a;
   position: relative;
   border-radius: var(--md-sys-shape-corner-medium);
-  background: var(--md-sys-color-surface-container-lowest);
-  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--plot-paper);
+  border: 1px solid var(--plot-grid);
   padding: var(--space-2);
 }
 
@@ -178,14 +185,14 @@ input[type="number"], input[type="text"] { -webkit-user-select: text; user-selec
   overflow: visible;
 }
 
-.waveform-line { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 1.75; vector-effect: non-scaling-stroke; }
-.waveform-reference { fill: none; stroke: var(--md-sys-color-outline); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
-.spectrum-current { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.waveform-line { fill: none; stroke: var(--plot-ink); stroke-width: 1.75; vector-effect: non-scaling-stroke; }
+.waveform-reference { fill: none; stroke: var(--plot-reference); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.spectrum-current { fill: none; stroke: var(--plot-ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .spectrum-peak { display: none; }
-.spectrum-reference { fill: none; stroke: var(--md-sys-color-outline); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
-.spectrum-grid-line { stroke: var(--md-sys-color-outline-variant); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.7; }
-.spectrum-grid-line-major { stroke: var(--md-sys-color-outline); }
-.spectrum-grid-label { fill: var(--md-sys-color-on-surface-variant); font-family: "Inter", sans-serif; font-size: 10px; }
+.spectrum-reference { fill: none; stroke: var(--plot-reference); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.spectrum-grid-line { stroke: var(--plot-grid); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.7; }
+.spectrum-grid-line-major { stroke: var(--plot-grid-major); }
+.spectrum-grid-label { fill: var(--plot-label); font-family: "Inter", sans-serif; font-size: 10px; }
 
 .pitch-readouts {
   position: absolute;
@@ -201,13 +208,13 @@ input[type="number"], input[type="text"] { -webkit-user-select: text; user-selec
 .pitch-readout {
   padding: 2px 8px;
   border-radius: var(--md-sys-shape-corner-extra-small);
-  background: var(--md-sys-color-surface-container-lowest);
-  color: var(--md-sys-color-primary);
+  background: color-mix(in srgb, var(--plot-paper) 85%, transparent);
+  color: var(--plot-ink);
   font: var(--md-sys-typescale-label-medium);
   font-variant-numeric: tabular-nums;
 }
 
-#reference-pitch { color: var(--md-sys-color-on-surface-variant); }
+#reference-pitch { color: var(--plot-reference); }
 .pitch-readout[hidden] { display: none; }
 
 /* Buttons and chips */

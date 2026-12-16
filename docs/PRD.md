@@ -29,8 +29,8 @@ FreeKickTool is a personal, local browser instrument for shaping and bouncing el
 | Output | Provide Output gain, Length, and Fade out. Length controls the duration used for playback and WAV bounce, from 100 to 2,000 ms. Output gain defaults to 0.0 dB and adjusts in 0.1 dB steps with a one-decimal readout. |
 | Editing | Show each applicable slider’s value and units. Double-click a numeric readout to type a value within the control’s bounds and step size. Double-click the slider itself to restore its default. |
 | Audition | Play the current synth settings from the Play icon or F when focus permits. R plays a loaded reference independently and does nothing without one. Shortcuts are case-insensitive and remain active while a slider is focused. Disable them during value-editor, BPM, and other text entry, while retaining the guards for held-key repeats and Ctrl/Command/Alt combinations. Loop previews one hit per beat at 30–300 BPM. Reset restores synth and transport defaults. |
-| Visual feedback | Show a synth waveform and a live log-frequency spectrum with peak hold. Include major grid labels at 100 Hz, 1 kHz, and 10 kHz. Overlay the detected strongest spectral peak’s frequency at the right side, labeled FreeKickTool in white and Reference in light gray for a loaded reference. Display “No peak detected” for silent input. FKT and REF toggle buttons independently show or hide each source’s waveform, spectrum, and pitch readout. Use an eye icon when visible and a crossed-out eye when hidden. |
-| Reference comparison | Open a local audio file in a browser-supported format. Play it with the headphone button. Overlay its onset-aligned waveform and averaged spectrum in light gray. Hide or show both overlays together, and clear the sample independently. Reference actions leave synth parameters intact. |
+| Visual feedback | Show a synth waveform and a live log-frequency spectrum with peak hold. The waveform and spectrum plots use a light scheme inside the dark UI: white background, black traces, and gray guides. Include major grid labels at 100 Hz, 1 kHz, and 10 kHz. Overlay the detected strongest spectral peak’s frequency at the right side, labeled FreeKickTool in black and Reference in dark gray for a loaded reference. Display “No peak detected” for silent input. FKT and REF toggle buttons independently show or hide each source’s waveform, spectrum, and pitch readout. Use an eye icon when visible and a crossed-out eye when hidden. |
+| Reference comparison | Open a local audio file in a browser-supported format. Play it with the headphone button. Overlay its onset-aligned waveform and averaged spectrum in dark gray. Hide or show both overlays together, and clear the sample independently. Reference actions leave synth parameters intact. |
 | Presets | Select one of six slots. SAV captures the current sound, including both curve shapes. DEL empties the selected slot and keeps the current sound loaded. EXP exports the whole bank as one JSON file, and IMP imports a bank. |
 | WAV bounce | Download a mono 48 kHz, 24-bit PCM WAV of the synthesized kick using the current settings. Append the browser’s local date and 24-hour time as `_yyyymmdd_hhmm` before the extension. |
 
@@ -40,7 +40,7 @@ Use the 🥁 drum emoji as the browser site icon for the app and HTML readme.
 
 Disable selection of interface text. Allow selection inside editable values so users can replace typed numbers.
 
-Frame the spectrum analyzer with a thin gray border matching its minor frequency grid.
+Frame the spectrum analyzer with a thin gray border matching its minor frequency grid. Keep the waveform and spectrum plot frames light: white background and black traces, while the rest of the interface stays dark.
 
 Center button text vertically and horizontally. FKT and REF use their labels and eye states without tooltips.
 
