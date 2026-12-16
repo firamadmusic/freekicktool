@@ -169,6 +169,8 @@ input[type="number"], input[type="text"] { -webkit-user-select: text; user-selec
   padding: var(--space-2);
 }
 
+.plot-frame + .plot-frame { margin-top: var(--space-2); }
+
 .plot {
   display: block;
   width: 100%;
@@ -179,7 +181,7 @@ input[type="number"], input[type="text"] { -webkit-user-select: text; user-selec
 .waveform-line { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 1.75; vector-effect: non-scaling-stroke; }
 .waveform-reference { fill: none; stroke: var(--md-sys-color-outline); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
 .spectrum-current { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.spectrum-peak { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 1.75; vector-effect: non-scaling-stroke; }
+.spectrum-peak { display: none; }
 .spectrum-reference { fill: none; stroke: var(--md-sys-color-outline); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
 .spectrum-grid-line { stroke: var(--md-sys-color-outline-variant); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.7; }
 .spectrum-grid-line-major { stroke: var(--md-sys-color-outline); }
@@ -323,39 +325,6 @@ input[type="number"], input[type="text"] { -webkit-user-select: text; user-selec
 .chip[aria-pressed="false"] .eye-open { display: none; }
 .chip[aria-pressed="false"] .eye-closed { display: inline; }
 
-/* Tooltips on buttons */
-.button[data-help] { position: relative; }
-
-.button[data-help]::after {
-  content: attr(data-help);
-  position: absolute;
-  z-index: 20;
-  bottom: calc(100% + 8px);
-  left: 0;
-  width: min(250px, 78vw);
-  padding: 8px 10px;
-  border-radius: var(--md-sys-shape-corner-extra-small);
-  background: var(--md-sys-color-inverse-surface);
-  color: var(--md-sys-color-inverse-on-surface);
-  font: var(--md-sys-typescale-body-small);
-  text-align: left;
-  white-space: normal;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
-}
-
-.preset-actions { position: relative; }
-.preset-actions .button[data-help] { position: static; }
-.preset-actions .button[data-help]::after { right: auto; left: 0; }
-
-.button[data-help]:hover::after,
-.button[data-help]:focus-visible::after {
-  opacity: 1;
-  visibility: visible;
-}
-
 .button:focus-visible,
 .icon-button:focus-visible,
 .chip:focus-visible,
@@ -378,8 +347,6 @@ input[type="text"]:focus-visible {
   gap: var(--space-2);
   padding-top: var(--space-1);
 }
-
-.reference-controls .icon-button svg { width: 16px; height: 16px; }
 
 .spacer { flex: 1 1 auto; }
 
@@ -461,7 +428,6 @@ input[type="text"]:focus-visible {
 }
 
 .slot[data-filled="true"] { border-color: var(--md-sys-color-primary); color: var(--md-sys-color-primary); }
-.slot[data-filled="false"]:not([aria-pressed="true"]) { border-color: var(--md-sys-color-outline-variant); color: var(--md-sys-color-on-surface-variant); opacity: 0.6; }
 
 .slot[aria-pressed="true"] {
   background: var(--md-sys-color-primary);
@@ -723,9 +689,6 @@ input[type="range"]:active::-moz-range-thumb {
 }
 
 .stepper {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 32px;
   height: 32px;
   padding: 0;
@@ -746,7 +709,6 @@ input[type="range"]:active::-moz-range-thumb {
   min-width: 40px;
   text-align: center;
   font: var(--md-sys-typescale-headline-small);
-  font-variant-numeric: tabular-nums;
   color: var(--md-sys-color-on-surface);
 }
 
@@ -773,7 +735,6 @@ input[type="range"]:active::-moz-range-thumb {
   border: 1px solid var(--md-sys-color-outline);
   cursor: move;
   touch-action: none;
-  user-select: none;
 }
 
 .curve path { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -789,7 +750,6 @@ input[type="range"]:active::-moz-range-thumb {
 .guide-link {
   margin: 0;
   padding: var(--space-1) var(--space-1) var(--space-4);
-  align-self: flex-start;
   color: #8ab4f8;
   font: var(--md-sys-typescale-label-large);
   text-decoration: underline;

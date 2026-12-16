@@ -128,6 +128,8 @@ Entries run oldest to newest in 24-hour WIB (Asia/Jakarta). When an entry groups
 | 2026-12-16 12:22 WIB | Mockup Material 3 standard sliders | Updated the mockup sliders to the Material 3 standard style: 4 px track, 20 px handle, 32 px control height, and a visible state layer on hover, focus, and press in Chrome and Firefox. The live app is unchanged. |
 | 2026-12-16 12:40 WIB | Live app Material 3 UI | Applied the mockup UI to `index.html`, `styles.css`, and the tab and value-edit selectors in `js/ui.js`: dark Material 3 tokens, square corners, centered 668 px cards, tabbed controls, Output card moved below, TNR Bitmap titles, tabs and button text, Material 3 standard sliders, and the blue readme link. Audio, presets, shortcuts, and storage behavior are unchanged. Updated the stale slider size check in `tests/regression.test.js` and the UI notes in `docs/PRD.md` and `docs/TECHNICAL_SPEC.md`. |
 
+| 2026-12-16 14:58 WIB | Live app aligned to mockup | Removed remaining visual differences between `index.html`/`styles.css` and `mockup.html`: second plot frame top margin, waveform center guide line, hidden spectrum peak trace, 48×48 curve geometry with 8-unit handle at the mockup position, plain empty preset slots, no button tooltips, 18 px reference icons, full-row readme link, and minor CSS parity cleanup. Updated the stale curve constants in `js/ui.js`; audio, presets, drag/keyboard curve behavior, shortcuts, and storage are unchanged. Updated `docs/TECHNICAL_SPEC.md`. |
+
 ## Unreleased proposals
 
 | Priority | Proposed change | Acceptance target |

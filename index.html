@@ -20,6 +20,7 @@
     <section class="card preview-card" aria-label="Waveform preview">
       <div class="plot-frame">
         <svg class="plot waveform" viewBox="0 0 640 150" preserveAspectRatio="none" role="img" aria-label="Preview of the generated kick waveform">
+          <line x1="0" x2="640" y1="75" y2="75" class="spectrum-grid-line"></line>
           <path class="waveform-reference" id="waveform-reference" d=""></path>
           <path class="waveform-line" id="waveform-path" d=""></path>
         </svg>
@@ -110,8 +111,8 @@
             <span class="control-label" tabindex="0" data-help="Drag the square horizontally and vertically to bend the pitch drop. Left or down brings the drop forward. Right or up holds it higher for longer. Double-click to reset both directions.">Curve</span>
           </div>
           <div class="curve-wrap">
-            <svg class="curve envelope-curve" id="pitch-curve" viewBox="0 0 96 96" tabindex="0" role="slider" aria-label="Sine pitch curve shape" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-description="Drag in both directions. Arrow keys adjust each axis. Double-click or press Enter to reset both axes.">
-              <path></path><rect width="10" height="10"></rect>
+            <svg class="curve envelope-curve" id="pitch-curve" viewBox="0 0 48 48" tabindex="0" role="slider" aria-label="Sine pitch curve shape" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-description="Drag in both directions. Arrow keys adjust each axis. Double-click or press Enter to reset both axes.">
+              <path></path><rect width="8" height="8"></rect>
             </svg>
             <span class="curve-hint">Drag to shape.<br>Double-click resets.</span>
           </div>
@@ -138,8 +139,8 @@
             <span class="control-label" tabindex="0" data-help="Drag the square horizontally and vertically to bend the decay. Left or down fades sooner. Right or up keeps more level for longer. Double-click to reset both directions.">Curve</span>
           </div>
           <div class="curve-wrap">
-            <svg class="curve envelope-curve" id="body-curve" viewBox="0 0 96 96" tabindex="0" role="slider" aria-label="Sine amplitude decay curve shape" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-description="Drag in both directions. Arrow keys adjust each axis. Double-click or press Enter to reset both axes.">
-              <path></path><rect width="10" height="10"></rect>
+            <svg class="curve envelope-curve" id="body-curve" viewBox="0 0 48 48" tabindex="0" role="slider" aria-label="Sine amplitude decay curve shape" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-description="Drag in both directions. Arrow keys adjust each axis. Double-click or press Enter to reset both axes.">
+              <path></path><rect width="8" height="8"></rect>
             </svg>
             <span class="curve-hint">Drag to shape.<br>Double-click resets.</span>
           </div>

@@ -78,8 +78,8 @@ export function createUI(actions) {
     bodyCurve: document.getElementById('body-curve')
   };
   const envelopeShapes = { pitchCurve: 0, bodyCurve: 0, pitchCurveVertical: 0, bodyCurveVertical: 0 };
-  const curvePlotStart = 7;
-  const curvePlotSize = 82;
+  const curvePlotStart = 6;
+  const curvePlotSize = 36;
 
   let referenceData = null;
   const spectrumPeaks = new Float32Array(320);
@@ -149,10 +149,10 @@ export function createUI(actions) {
       }
 
       const handle = graph.querySelector('rect');
-      const handleX = startX + timeConstantWidth * curveHandleProgress(scale);
+      const handleX = startX + (curvePlotSize - attackWidth) * curveHandleProgress(scale) / Math.log1p(3) * 0.45;
       const handleY = bottom - (hasSweep ? curvePlotSize * 0.25 ** exponent : 0);
-      handle.setAttribute('x', String(handleX - 5));
-      handle.setAttribute('y', String(handleY - 5));
+      handle.setAttribute('x', String(handleX - 4));
+      handle.setAttribute('y', String(handleY - 4));
       graph.querySelector('path').setAttribute('d', commands.join(' '));
       graph.setAttribute('aria-valuenow', String(shape));
       graph.setAttribute('aria-valuetext', `Horizontal ${shape}, vertical ${vertical}`);
