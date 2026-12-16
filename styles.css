@@ -165,7 +165,7 @@ input[type="number"], input[type="text"] { -webkit-user-select: text; user-selec
 .plot-frame {
   --plot-paper: #ffffff;
   --plot-ink: #000000;
-  --plot-reference: #1565c0;
+  --plot-reference: #c62828;
   --plot-grid: #c8c8c8;
   --plot-grid-major: #9a9a9a;
   --plot-label: #3a3a3a;
