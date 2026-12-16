@@ -17,6 +17,7 @@
       <p class="subheader">An open source no-nonsense kick generator tool. It’s made of sine and noise, with some controls and handy referencing tools.</p>
     </header>
 
+    <div class="workspace">
     <section class="card preview-card" aria-label="Waveform preview">
       <div class="plot-frame">
         <svg class="plot waveform" viewBox="0 0 640 150" preserveAspectRatio="none" role="img" aria-label="Preview of the generated kick waveform">
@@ -52,7 +53,7 @@
         <button class="button button-filled play-button" id="play" type="button" aria-keyshortcuts="F" aria-label="Play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5 10 6 3 10.5Z" fill="currentColor"></path></svg></button>
         <label class="bpm-field" for="bpm"><span class="control-label" tabindex="0" data-help="Sets the loop tempo. More shortens the time between kicks; less leaves more time between kicks.">BPM</span><input id="bpm" type="number" min="30" max="300" value="120" inputmode="numeric"></label>
         <button class="icon-button" id="loop" type="button" aria-label="Loop at BPM" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="m16 3 4 4-4 4M20 7H7a4 4 0 0 0-4 4m5 10-4-4 4-4M4 17h13a4 4 0 0 0 4-4"></path></svg></button>
-        <button class="button button-text" id="reset" type="button">Reset</button>
+        <button class="icon-button" id="reset" type="button" aria-label="Reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" fill="currentColor"></path></svg></button>
       </div>
 
       <section class="preset-bank" aria-label="Preset bank">
@@ -75,6 +76,7 @@
       </section>
     </section>
 
+    <div class="side-column">
     <section class="card control-card" aria-label="Controls">
       <div class="tab-list" role="tablist" aria-label="Control groups">
         <button class="tab" type="button" role="tab" id="tab-pitch" aria-controls="panel-pitch" aria-selected="true">Sine pitch env.</button>
@@ -220,12 +222,12 @@
     <section class="card output-card" aria-labelledby="output-title">
       <div class="card-head">
         <h2 class="section-title" id="output-title">Output</h2>
-        <button class="button button-filled button-export" id="export-wav" type="button">Bounce .wav</button>
+        <button class="button button-filled button-export" id="export-wav" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z" fill="currentColor"></path></svg>Bounce WAV</button>
       </div>
       <div class="output-rows">
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="output" tabindex="0" data-help="Sets the final playback and export level in 0.1 dB steps. More is louder and may approach clipping; less gives more headroom.">Output gain</label>
+            <label class="control-label" for="output" tabindex="0" data-help="Sets the final playback and export level in 0.1 dB steps. More is louder and may approach clipping; less gives more headroom.">Gain</label>
             <output>0.0 dB</output>
           </div>
           <input id="output" type="range" min="-36" max="6" step="0.1" value="0">
@@ -246,6 +248,9 @@
         </div>
       </div>
     </section>
+
+    </div>
+    </div>
 
     <a class="guide-link" href="readme.html" target="_blank" rel="noopener noreferrer">readme</a>
   </main>

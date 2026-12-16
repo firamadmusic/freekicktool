@@ -136,6 +136,30 @@ Entries run oldest to newest in 24-hour WIB (Asia/Jakarta). When an entry groups
 
 | 2026-12-16 17:17 WIB | Medium red reference traces | Changed the reference waveform, reference spectrum, and reference pitch readout in the preview plots from medium blue (`#1565c0`) to medium red (`#c62828`), the same Material 800 tone. Updated `docs/PRD.md` and `docs/TECHNICAL_SPEC.md`. |
 
+| 2026-12-16 17:27 WIB | Mockup matches live app | Replaced the standalone `mockup.html` with an exact copy of `index.html`, so the mockup can be tested locally with the live styles and scripts. Updated `docs/TECHNICAL_SPEC.md`. |
+
+| 2026-12-16 17:37 WIB | Mockup side column | Added `mockup.css` layout overrides and wrapper divs in `mockup.html`. On wide screens, the control card and the output card stack in a narrower right column beside the 668 px preview card. On narrow screens, the cards stack as before. The live `index.html` is unchanged. Updated `docs/TECHNICAL_SPEC.md`. |
+
+| 2026-12-16 17:43 WIB | Gain label | Renamed the Output card control label from Output gain to Gain in `index.html` and `mockup.html`. Updated `README.md`, `docs/PRD.md`, and `docs/TECHNICAL_SPEC.md`. |
+
+| 2026-12-16 17:50 WIB | Mockup TNR Bitmap text | In `mockup.css`, set all mockup interface text to TNR Bitmap: body text, subheader, control labels, tooltips, curve hints, the BPM field label, and the readme link. Value readouts and editable values stay in Inter. The live app is unchanged. Updated `docs/TECHNICAL_SPEC.md`. |
+
+| 2026-12-16 17:53 WIB | Mockup slots, readme, and Reset | In `mockup.html` and `mockup.css`, set preset slot numbers to Inter, changed the readme link to red (`#ff0000`), and replaced the Reset text button with a Material reset icon button (`aria-label="Reset"`). The live app is unchanged. Updated `docs/TECHNICAL_SPEC.md`. |
+
+| 2026-12-16 17:58 WIB | Mockup header typography | In `mockup.css`, matched the mockup header title to the freevinylspinner title style (TNR Bitmap, 28 px/32 px, weight 400) and the opening paragraph to its lead style (Inter, 16 px/24 px, 62ch maximum width). The live app is unchanged. Updated `docs/TECHNICAL_SPEC.md`. |
+
+| 2026-12-16 18:03 WIB | Mockup sticky header bar and fonts | In `mockup.css`, made the mockup header a sticky full-width bar with the freevinylspinner `surface-container` background and bottom border, set the opening paragraph to TNR Bitmap, set tooltips back to Inter, and increased slider titles from 14 px to 16 px. The live app is unchanged. Updated `docs/TECHNICAL_SPEC.md`. |
+
+| 2026-12-16 18:08 WIB | Revert mockup sticky header | Removed the sticky full-width header bar, background, border, and page top-padding removal from `mockup.css`. The mockup header is again a normal header block with the 28 px/32 px TNR Bitmap title and the TNR Bitmap opening paragraph. The live app is unchanged. Updated `docs/TECHNICAL_SPEC.md`. |
+
+| 2026-12-16 18:14 WIB | Fix mockup horizontal scroll | In `mockup.css`, hid the mockup tooltips with `display: none` until hover or focus, so the hidden tooltip text no longer widens the page and the mockup fits the viewport at every width. The live app is unchanged. Updated `docs/TECHNICAL_SPEC.md`. |
+
+| 2026-12-16 18:20 WIB | Mockup download icon | Added a 24 px Material download icon before the text in the mockup Bounce .wav button (`mockup.html`, `mockup.css`). The live app is unchanged. Updated `docs/TECHNICAL_SPEC.md`. |
+
+| 2026-12-16 18:21 WIB | Mockup Bounce WAV label | Renamed the mockup button text from Bounce .wav to Bounce WAV in `mockup.html`. The live app is unchanged. Updated `docs/TECHNICAL_SPEC.md`. |
+
+| 2026-12-16 18:24 WIB | Mockup applied to live app | Merged `mockup.css` into `styles.css` and applied the mockup markup to `index.html`: side-by-side layout on wide screens, 28 px TNR Bitmap header title and TNR Bitmap opening paragraph, 16 px slider titles, Inter tooltips and values, red readme link, Material Reset icon, download icon with Bounce WAV label, and `display: none` hidden tooltips. Removed `mockup.css`; `mockup.html` is again an exact copy of `index.html`. Updated `docs/PRD.md` and `docs/TECHNICAL_SPEC.md`. |
+
 ## Unreleased proposals
 
 | Priority | Proposed change | Acceptance target |

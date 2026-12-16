@@ -94,7 +94,7 @@ Click level                                 |
                                          Bell EQ
                                Band EQ + Band Q + Band gain
                                             |
-                                       Output gain
+                                          Gain
                                             |
                                          Fade out
                                             |
@@ -111,7 +111,7 @@ Drive saturates the sum of both sources. At 0%, the saturation stage passes the 
 
 The bell EQ follows Drive, so it can shape harmonics introduced by saturation. Band EQ chooses its center frequency, Band Q sets its width, and Band gain boosts or cuts the band. Band gain at 0 dB bypasses the EQ.
 
-Output gain scales the complete sound in 0.1 dB steps. Fade out applies a linear fade at the end of Length, with its duration capped at Length. The final stage clamps samples to full scale, between −1 and +1. This clamp also applies when Drive is 0%, so gain or EQ boosts can still cause clipping. Length fixes the one-shot duration at 100–2,000 ms, including the fade.
+Gain scales the complete sound in 0.1 dB steps. Fade out applies a linear fade at the end of Length, with its duration capped at Length. The final stage clamps samples to full scale, between −1 and +1. This clamp also applies when Drive is 0%, so gain or EQ boosts can still cause clipping. Length fixes the one-shot duration at 100–2,000 ms, including the fade.
 
 ### Audition, analysis, and WAV bounce
 
@@ -149,7 +149,7 @@ Keep up to 2 seconds from the onset
     +--> Strongest spectral peak --> Reference frequency
 ```
 
-Reference playback uses the decoded sample rate and routes directly to browser output. Synth envelopes, Drive, bell EQ, Output gain, and Fade out apply to the generated kick. The headphone route plays the prepared reference at its retained sample level.
+Reference playback uses the decoded sample rate and routes directly to browser output. Synth envelopes, Drive, bell EQ, Gain, and Fade out apply to the generated kick. The headphone route plays the prepared reference at its retained sample level.
 
 The reference spectrum averages power across Hann-windowed FFT frames. Its waveform shares a timeline with the generated waveform, using the longer duration of the two. Reference audio and overlays stay in browser memory for the session.
 

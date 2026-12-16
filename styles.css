@@ -765,6 +765,102 @@ input[type="range"]:active::-moz-range-thumb {
 
 .guide-link:visited { color: #8ab4f8; }
 
+/* Header title and opening paragraph match the freevinylspinner text style. */
+.name {
+  font-family: "TNR Bitmap", "Times New Roman", Times, serif;
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 32px;
+  letter-spacing: normal;
+}
+
+.subheader {
+  font-family: "TNR Bitmap", "Times New Roman", Times, serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  max-width: 62ch;
+}
+
+/* Interface text uses TNR Bitmap. Tooltips, value readouts, and editable values stay in Inter. */
+body,
+.control-label,
+.curve-hint,
+.guide-link,
+.bpm-field {
+  font-family: "TNR Bitmap", "Times New Roman", Times, serif;
+}
+
+.control-label {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* Hidden tooltips use display: none so they never add horizontal overflow. */
+.control-label::after {
+  display: none;
+}
+
+.control-label:hover::after,
+.control-label:focus-visible::after {
+  display: block;
+}
+
+.control-label::after,
+output,
+input,
+.pitch-readout,
+.spectrum-grid-label,
+.key-frequency,
+.key-value,
+.slot {
+  font-family: "Inter", sans-serif;
+}
+
+.guide-link,
+.guide-link:visited {
+  color: #ff0000;
+}
+
+.button-export svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Stacked fallback: the preview, controls, and output cards stay centered at 668 px. */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 668px);
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.side-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* Wide screens: controls and output stack in a right column beside the preview card.
+   668 + 16 + 420 = 1104 px, plus the 32 px body padding. */
+@media (min-width: 1136px) {
+  .workspace {
+    grid-template-columns: minmax(0, 668px) minmax(320px, 420px);
+    justify-content: center;
+    align-items: start;
+  }
+
+  .workspace .preview-card {
+    align-self: start;
+  }
+
+  .side-column .control-card,
+  .side-column .output-card {
+    max-width: none;
+  }
+}
+
 @media (max-width: 720px) {
   .output-rows { grid-template-columns: 1fr; }
 }
