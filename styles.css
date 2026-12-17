@@ -536,11 +536,10 @@ input[type="text"]:focus-visible {
 
 .control-row {
   padding: var(--space-2) 0 var(--space-3);
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .control-row:first-of-type { padding-top: 0; }
-.control-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.control-row:last-child { padding-bottom: 0; }
 
 .control-head {
   display: flex;
