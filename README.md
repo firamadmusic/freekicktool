@@ -154,11 +154,3 @@ Reference playback uses the decoded sample rate and routes directly to browser o
 The reference spectrum averages power across Hann-windowed FFT frames. Its waveform shares a timeline with the generated waveform, using the longer duration of the two. Reference audio and overlays stay in browser memory for the session.
 
 FKT and REF control visual visibility. They leave both audio routes active and independent. If both sources are played together, they mix at the browser audio destination. WAV bounce contains the generated kick.
-
-## Project documents
-
-Planning, requirements, technical details, change history, and maintenance instructions live in `docs/`. README.md and readme.html remain at the project root.
-
-- [Product requirements](docs/PRD.md)
-- [Technical specification](docs/TECHNICAL_SPEC.md)
-- [Chronological changelog](docs/CHANGELOG.md)
