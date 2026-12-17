@@ -464,17 +464,16 @@ input[type="text"]:focus-visible {
 .tab-list {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-  padding-bottom: var(--space-3);
+  align-items: stretch;
+  gap: 2px;
   margin-bottom: var(--space-3);
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .tab {
-  padding: 6px 16px;
+  padding: 10px 16px;
   border: 0;
-  border-radius: var(--md-sys-shape-corner-full);
+  border-radius: var(--md-sys-shape-corner-none);
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
   font-family: "TNR Bitmap", "Times New Roman", Times, serif;
@@ -489,9 +488,11 @@ input[type="text"]:focus-visible {
 
 .tab:hover { color: var(--md-sys-color-on-surface); background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
 
+/* Selected tab is a square block that sits on the row divider. */
 .tab[aria-selected="true"] {
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
+  margin-bottom: -1px;
 }
 
 .tab[aria-selected="true"]:hover {
