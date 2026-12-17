@@ -466,7 +466,9 @@ input[type="text"]:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
+  padding-bottom: var(--space-3);
   margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .tab {
