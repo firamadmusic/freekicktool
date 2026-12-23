@@ -148,7 +148,8 @@ function createTapeHack2(sampleRate, driveAmount) {
     .filter(size => spacing > size - 1)
     .map(size => ({ size, avg: new Float64Array(size), post: new Float64Array(size) }));
   return {
-    inputGain: 1 + driveAmount * 9 / 100,
+    // Map Tape drive 1–100% to TapeHack2 input 0.1–0.99, which is gain 1–9.9.
+    inputGain: 1 + (driveAmount - 1) * 8.9 / 99,
     overallscale,
     stages,
     avgPos: 0,
