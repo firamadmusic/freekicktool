@@ -205,7 +205,7 @@
       <div class="tab-panel" role="tabpanel" id="panel-tone" aria-labelledby="tab-tone" hidden>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="drive" tabindex="0" data-help="Adds saturation for more punch, grit, and density. 0% turns it off. Above 0%, applies tanh((body + click) × drive) ÷ tanh(drive), where drive = 1 + value ÷ 25. More pushes the kick forward and adds harmonics; less keeps it clean.">Drive</label>
+            <label class="control-label" for="drive" tabindex="0" data-help="Adds tape-style drive for more punch, grit, and warmth. 0% turns it off. Above 0%, raises the level into a sine-shaped saturator with short smoothing filters that soften sharp highs. More pushes the kick harder and dulls the top end; less keeps it clean. The output peak is level-matched to the dry signal.">Tape drive</label>
             <output>10%</output>
           </div>
           <input id="drive" type="range" min="0" max="100" value="10">
@@ -219,7 +219,7 @@
         </div>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="mid-frequency" tabindex="0" data-help="Sets the frequency the mid cut works on, after Drive. Lower values cut mud and boxiness. Higher values cut upper-mid honk.">Mid freq.</label>
+            <label class="control-label" for="mid-frequency" tabindex="0" data-help="Sets the frequency the mid cut works on, after Tape drive. Lower values cut mud and boxiness. Higher values cut upper-mid honk.">Mid freq.</label>
             <output>250 Hz</output>
           </div>
           <input id="mid-frequency" type="range" min="100" max="1500" step="1" value="250">
@@ -276,6 +276,6 @@
 
     <a class="guide-link" href="readme.html" target="_blank" rel="noopener noreferrer">readme</a>
   </main>
-  <script type="module" src="./js/main.js?v=2"></script>
+  <script type="module" src="./js/main.js?v=3"></script>
 </body>
 </html>

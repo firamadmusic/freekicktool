@@ -1,6 +1,6 @@
-import { createUI } from './ui.js?v=2';
-import { defaults, parameterDefinitions, presetStorageKey, normalizePresetBank } from './parameters.js?v=2';
-import { AudioEngine, generateSamples, frequency, detectFundamentalFrequency, analyzeReferenceSpectrum, encodeWav24, noteLabel, normalizeReference } from './audio-engine.js?v=2';
+import { createUI } from './ui.js?v=3';
+import { defaults, parameterDefinitions, presetStorageKey, normalizePresetBank } from './parameters.js?v=3';
+import { AudioEngine, generateSamples, frequency, detectFundamentalFrequency, analyzeReferenceSpectrum, encodeWav24, noteLabel, normalizeReference } from './audio-engine.js?v=3';
 
 // Coordinates state and workflows; the UI and audio engine communicate through this layer.
 export function createApplication({

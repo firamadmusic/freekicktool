@@ -62,7 +62,7 @@ function generateSamples(parameters, sampleRate) {
   const clickGain = Math.pow(10, parameters.clickLevel / 20);
   const outputGain = Math.pow(10, parameters.output / 20);
   const driveAmount = parameters.drive;
-  const drive = 1 + driveAmount / 25;
+  const tape = driveAmount > 0 ? createTapeHack2(sampleRate, driveAmount) : null;
   const phaseOffset = parameters.phase * Math.PI / 180;
   const eq = bellEqCoefficients(sampleRate, parameters.midFrequency, parameters.midQ, parameters.midGain);
   let eqState1 = 0;
@@ -82,6 +82,9 @@ function generateSamples(parameters, sampleRate) {
   let previousNoise = 0;
   let highPassedNoise = 0;
   let bandPassedNoise = 0;
+  const toneInput = new Float64Array(sampleCount);
+  let dryPeak = 0;
+  let drivenPeak = 0;
 
   for (let i = 0; i < sampleCount; i += 1) {
     const t = i / sampleRate;
@@ -105,19 +108,98 @@ function generateSamples(parameters, sampleRate) {
     const clickEnvelope = clickRise * Math.exp(-6 * clickTime / clickDecay);
     const click = bandPassedNoise * 2 * clickGain * clickEnvelope;
 
-    const fadeGain = fadeOut > 0 && t > fadeStart ? Math.max(0, (duration - t) / fadeOut) : 1;
     const mixed = body + click;
-    const saturated = driveAmount === 0 ? mixed : Math.tanh(mixed * drive) / Math.tanh(drive);
-    let toned = saturated;
+    if (tape) {
+      const driven = tapeHack2Sample(tape, mixed);
+      dryPeak = Math.max(dryPeak, Math.abs(mixed));
+      drivenPeak = Math.max(drivenPeak, Math.abs(driven));
+      toneInput[i] = driven;
+    } else {
+      toneInput[i] = mixed;
+    }
+  }
+
+  // Match the driven peak to the dry peak so Drive does not change loudness.
+  const driveTrim = tape && drivenPeak > 1e-12 ? dryPeak / drivenPeak : 1;
+  for (let i = 0; i < sampleCount; i += 1) {
+    const t = i / sampleRate;
+    const fadeGain = fadeOut > 0 && t > fadeStart ? Math.max(0, (duration - t) / fadeOut) : 1;
+    const driven = toneInput[i] * driveTrim;
+    let toned = driven;
     if (eq) {
-      toned = eq.b0 * saturated + eqState1;
-      eqState1 = eq.b1 * saturated - eq.a1 * toned + eqState2;
-      eqState2 = eq.b2 * saturated - eq.a2 * toned;
+      toned = eq.b0 * driven + eqState1;
+      eqState1 = eq.b1 * driven - eq.a1 * toned + eqState2;
+      eqState2 = eq.b2 * driven - eq.a2 * toned;
     }
     samples[i] = Math.max(-1, Math.min(1, toned * outputGain * fadeGain));
   }
 
   return samples;
+}
+
+// Mono port of the Airwindows TapeHack2 stage: input gain, slew-driven softening
+// filters, a sine-shaped saturator, and post smoothing. State starts fresh each render.
+function createTapeHack2(sampleRate, driveAmount) {
+  const overallscale = sampleRate / 44100;
+  let spacing = Math.floor(overallscale * 2);
+  spacing = Math.max(2, Math.min(32, spacing));
+  const stages = [
+    { size: 32, threshold: 31 },
+    { size: 16, threshold: 15 },
+    { size: 8, threshold: 7 },
+    { size: 4, threshold: 3 },
+    { size: 2, threshold: 1 }
+  ].map(({ size, threshold }) => ({ size, threshold, avg: new Float64Array(size), post: new Float64Array(size) }));
+  return {
+    inputGain: 1 + driveAmount * 9 / 100,
+    overallscale,
+    spacing,
+    stages,
+    avgPos: 0,
+    lastDark: 0
+  };
+}
+
+function tapeHack2Sample(tape, input) {
+  const driven = input < 1.18e-23 && input > -1.18e-23 ? 0 : input * tape.inputGain;
+  let dark = driven;
+  for (const stage of tape.stages) {
+    if (tape.spacing <= stage.threshold) continue;
+    stage.avg[tape.avgPos % stage.size] = dark;
+    let sum = 0;
+    for (let k = 0; k < stage.size; k += 1) sum += stage.avg[k];
+    dark = sum / stage.size;
+  }
+
+  let slew = Math.min(Math.abs(tape.lastDark - driven) * 0.12 * tape.overallscale, 1);
+  slew = 1 - (1 - slew - slew);
+  const filteredIn = driven * (1 - slew) + dark * slew;
+  tape.lastDark = dark;
+
+  let shaped = Math.max(-2.305929007734908, Math.min(2.305929007734908, filteredIn));
+  const shapedSquared = shaped * shaped;
+  let power = shaped * shapedSquared;
+  shaped -= power / 6;
+  power *= shapedSquared;
+  shaped += power / 69;
+  power *= shapedSquared;
+  shaped -= power / 2530.08;
+  power *= shapedSquared;
+  shaped += power / 224985.6;
+  power *= shapedSquared;
+  shaped -= power / 9979200;
+
+  dark = shaped;
+  for (const stage of tape.stages) {
+    if (tape.spacing <= stage.threshold) continue;
+    stage.post[tape.avgPos % stage.size] = dark;
+    let sum = 0;
+    for (let k = 0; k < stage.size; k += 1) sum += stage.post[k];
+    dark = sum / stage.size;
+  }
+  tape.avgPos = (tape.avgPos + 1) % 32;
+
+  return shaped * (1 - slew) + dark * slew;
 }
 
 function detectPeakFrequency(samples, sampleRate) {

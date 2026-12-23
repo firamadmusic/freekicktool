@@ -52,7 +52,7 @@ With Node.js 18 or later installed, run `npm test`. No `npm install` is needed. 
 
 - Use the Sine pitch env. tab to set Start, Time, End, and the pitch Curve. Start is in Hz and cannot go below End. Start at End holds one steady pitch. End uses − and + buttons from C1 to B1. Double-click Start to reset it to two octaves above End. Double-click Time to reset it.
 - Use the Sine amplitude env. tab to set Attack, Hold, Decay, and the body Curve. Use the Noise amplitude env. tab to set Click freq., Click width, Click level, Attack, and Decay.
-- Use the Shape tab to set Drive, Phase below Drive, and a cut-only mid EQ with Mid freq., Mid gain, and Q. Drive at 0% bypasses saturation. Mid gain at 0 dB bypasses the EQ. Phase turns from −180° to +180°.
+- Use the Shape tab to set Tape drive, Phase below Tape drive, and a cut-only mid EQ with Mid freq., Mid gain, and Q. Tape drive at 0% bypasses the tape-style drive stage. Mid gain at 0 dB bypasses the EQ. Phase turns from −180° to +180°.
 - Use the waveform view button before FKT to cycle the waveform zoom through 1/4, 1/8, and 1/16 of a bar at the set BPM. Length does not change the zoom. The view is greyed after Fade out. Dashed lines mark each 1/4 bar and dotted lines mark each 1/16 bar.
 - Audition the generated kick with Play or F when the page has focus. Press R to play a loaded reference kick. F and R also work while a slider is focused, but are disabled while typing in a value editor or BPM field. BPM defaults to 135 and ranges from 30 to 300. Loop repeats generated hits once per beat.
 - Length defaults to 1/8 bar at the set BPM (222 ms at 135 BPM) and follows BPM while it stays on its default. Double-click Length to reset it to that value. Its maximum is 1,000 ms.
@@ -91,7 +91,7 @@ Click level                                 |
     |                                       |
     +-------------------------------------> Sum
                                             |
-                                          Drive
+                                          Tape drive
                                             |
                                          Phase
                                             |
@@ -111,9 +111,9 @@ End sets the sine’s destination note from C1 to B1. Start sets the starting pi
 
 The click starts as repeatable white noise. Click freq. and Click width set the cutoffs of a high-pass followed by a low-pass filter, producing a broad band-pass response. Its own Attack, exponential Decay, and Click level scale the filtered noise before it joins the sine body.
 
-Drive saturates the sum of both sources. At 0%, the saturation stage passes the signal through directly. Above 0%, it uses `tanh(signal × drive) / tanh(drive)`, where `drive = 1 + Drive / 25`. Phase shifts the sine start point after Drive, from −180° to +180°.
+Tape drive is a mono TapeHack2 stage on the sum of both sources. At 0%, it passes the signal through directly. Above 0%, it raises the input by `1 + Tape drive × 9 / 100` (1× to 10×), applies slew-driven smoothing filters and a sine-shaped saturator, then smooths again. The stage state resets at the start of each render, and the driven peak is scaled to match the dry peak so Tape drive does not change loudness. Higher Tape drive adds harmonics and softens sharp highs. Phase shifts the sine start point after Tape drive, from −180° to +180°.
 
-A cut-only bell EQ follows Drive and Phase. Mid freq. chooses its center frequency from 100 to 1,500 Hz, Q sets its width, and Mid gain cuts from 0 to −12 dB. Mid gain at 0 dB bypasses the EQ.
+A cut-only bell EQ follows Tape drive and Phase. Mid freq. chooses its center frequency from 100 to 1,500 Hz, Q sets its width, and Mid gain cuts from 0 to −12 dB. Mid gain at 0 dB bypasses the EQ.
 
 Gain scales the complete sound in 0.1 dB steps. Fade out applies a linear fade at the end of Length, with its duration capped at Length. The final stage clamps samples to full scale, between −1 and +1. Length fixes the one-shot duration at 100–1,000 ms, including the fade.
 
@@ -158,7 +158,7 @@ Keep up to 2 seconds from the onset
     +--> Fundamental frequency --> Reference frequency
 ```
 
-Reference playback uses the decoded sample rate and routes directly to browser output. Synth envelopes, Drive, Phase, Mid EQ, Gain, and Fade out apply to the generated kick. The headphone route plays the prepared reference at its retained sample level, or its normalized level while the normalize toggle is on.
+Reference playback uses the decoded sample rate and routes directly to browser output. Synth envelopes, Tape drive, Phase, Mid EQ, Gain, and Fade out apply to the generated kick. The headphone route plays the prepared reference at its retained sample level, or its normalized level while the normalize toggle is on.
 
 The reference spectrum averages power across Hann-windowed FFT frames. Its waveform shares a timeline with the generated waveform. Reference audio and overlays stay in browser memory for the session.
 
