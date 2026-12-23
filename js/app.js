@@ -1,6 +1,6 @@
 import { createUI } from './ui.js';
 import { defaults, parameterDefinitions, presetStorageKey, normalizePresetBank } from './parameters.js';
-import { AudioEngine, generateSamples, detectPeakFrequency, analyzeReferenceSpectrum, encodeWav24, noteLabel } from './audio-engine.js';
+import { AudioEngine, generateSamples, frequency, detectFundamentalFrequency, analyzeReferenceSpectrum, encodeWav24, noteLabel, normalizeReference } from './audio-engine.js';
 
 // Coordinates state and workflows; the UI and audio engine communicate through this layer.
 export function createApplication({
@@ -15,24 +15,27 @@ export function createApplication({
   let loopTimer = null;
   let spectrumRunning = false;
   let reference = null;
+  let referenceNormalized = false;
   let referenceVisible = true;
   let generatedVisible = true;
   let selectedSlot = 0;
-  let bank = { version: 1, slots: Array(6).fill(null) };
+  let bank = { version: 1, slots: Array(4).fill(null) };
   const ui = createView({
     change: next => { parameters = next; render(); },
     play: triggerPlay,
     toggleLoop: () => setLoopEnabled(!loopEnabled),
-    bpmChanged: value => { bpm = Math.max(30, Math.min(300, value || defaults.bpm)); if (loopEnabled) scheduleLoop(); },
+    bpmChanged,
     reset,
     bounce,
     selectPreset,
+    loadPreset,
     savePreset,
     clearPreset,
     exportPresets: () => ui.download(JSON.stringify(bank, null, 2), 'application/json', 'FreeKickTool_presets.json'),
     importPresets,
     loadReference,
-    playReference: () => engine.playReference(reference),
+    toggleReferenceNormalize,
+    playReference: () => engine.playReference(referenceDisplay()),
     clearReference,
     toggleReference: () => { referenceVisible = !referenceVisible; ui.setReferenceVisibility(referenceVisible); },
     toggleGenerated: () => { generatedVisible = !generatedVisible; ui.setGeneratedVisibility(generatedVisible); }
@@ -40,7 +43,20 @@ export function createApplication({
 
   function render() {
     const preview = generateSamples(parameters, 24000);
-    ui.render(parameters, preview, reference, detectPeakFrequency(preview, 24000));
+    ui.render(parameters, preview, referenceDisplay(), frequency(parameters.end), bpm);
+  }
+
+  // 1/8 bar (half a beat) at a BPM, in whole milliseconds within the Length range.
+  function beatLength(value) {
+    return Math.min(1000, Math.max(100, Math.round(30000 / value)));
+  }
+
+  function bpmChanged(value) {
+    const previousLength = beatLength(bpm);
+    bpm = Math.max(30, Math.min(300, value || defaults.bpm));
+    if (parameters.length === previousLength) parameters = { ...parameters, length: beatLength(bpm) };
+    if (loopEnabled) scheduleLoop();
+    render();
   }
 
   function persistBank() {
@@ -56,7 +72,12 @@ export function createApplication({
   function selectPreset(index) {
     selectedSlot = index;
     refreshPresets();
-    if (bank.slots[index]) { parameters = { ...bank.slots[index] }; render(); }
+  }
+
+  function loadPreset() {
+    if (!bank.slots[selectedSlot]) return;
+    parameters = { ...bank.slots[selectedSlot] };
+    render();
   }
 
   function savePreset() {
@@ -83,16 +104,34 @@ export function createApplication({
     }
   }
 
+  // The reference view shown and played: raw, or boosted so its peak is 0 dB.
+  function referenceDisplay() {
+    if (!reference) return null;
+    return referenceNormalized ? normalizeReference(reference) : reference;
+  }
+
+  function toggleReferenceNormalize() {
+    if (!reference) return;
+    referenceNormalized = !referenceNormalized;
+    ui.setReferenceNormalized(referenceNormalized);
+    const shown = referenceDisplay();
+    ui.setReference(shown, detectFundamentalFrequency(shown.samples, shown.sampleRate), analyzeReferenceSpectrum(shown));
+    ui.setReferenceVisibility(referenceVisible);
+    render();
+  }
+
   async function loadReference(file) {
     ui.setReferenceLoading(true);
     try {
       const loaded = await engine.loadReference(file);
-      const peak = detectPeakFrequency(loaded.samples, loaded.sampleRate);
+      const fundamental = detectFundamentalFrequency(loaded.samples, loaded.sampleRate);
       const spectrum = analyzeReferenceSpectrum(loaded);
       engine.stopReference();
       reference = loaded;
+      referenceNormalized = false;
       referenceVisible = true;
-      ui.setReference(reference, peak, spectrum);
+      ui.setReferenceNormalized(false);
+      ui.setReference(loaded, fundamental, spectrum);
       render();
     } catch (error) {
       ui.notify(error.message || 'The selected reference could not be loaded.');
@@ -104,7 +143,9 @@ export function createApplication({
   function clearReference() {
     engine.stopReference();
     reference = null;
+    referenceNormalized = false;
     referenceVisible = true;
+    ui.setReferenceNormalized(false);
     ui.setReference(null, null, null);
     render();
   }
@@ -156,26 +197,25 @@ export function createApplication({
     render();
   }
 
-    function wavTimestamp(date) {
-      const pad = (value) => String(value).padStart(2, '0');
-      const day = `${String(date.getFullYear()).padStart(4, '0')}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
-      const time = `${pad(date.getHours())}${pad(date.getMinutes())}`;
-      return `${day}_${time}`;
-    }
-
+  function wavTimestamp(date) {
+    const pad = (value) => String(value).padStart(2, '0');
+    const day = `${String(date.getFullYear()).padStart(4, '0')}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
+    const time = `${pad(date.getHours())}${pad(date.getMinutes())}`;
+    return `${day}_${time}`;
+  }
 
   function bounce() {
     const sampleRate = 48000;
     const wav = encodeWav24(generateSamples(parameters, sampleRate), sampleRate);
-    const safeKey = noteLabel(parameters.key).replace('♯', 'sharp');
-    ui.download(wav, 'audio/wav', `FreeKickTool_${safeKey}_${parameters.length}ms_${wavTimestamp(new Date())}.wav`);
+    const safeEnd = noteLabel(parameters.end).replace('♯', 'sharp');
+    ui.download(wav, 'audio/wav', `FreeKickTool_${safeEnd}_${parameters.length}ms_${wavTimestamp(new Date())}.wav`);
   }
 
   try {
     const saved = getStorage().getItem(presetStorageKey);
     if (saved) bank = normalizePresetBank(JSON.parse(saved));
   } catch (_) {
-    bank = { version: 1, slots: Array(6).fill(null) };
+    bank = { version: 1, slots: Array(4).fill(null) };
   }
   if (bank.slots[0]) parameters = { ...bank.slots[0] };
   refreshPresets();

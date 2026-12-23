@@ -32,31 +32,33 @@ Open [http://localhost:8000/](http://localhost:8000/). Stop the server with Ctrl
 
 The lowercase [index.html](index.html) is the entry point. Local CSS, module, font, and document URLs are relative, so the app supports a repository site at `https://<owner>.github.io/<repository>/` as well as a root site. The interface requests Inter from Google Fonts and retains a sans-serif fallback. `.nojekyll` keeps this a plain static deployment. No package installation, build command, backend, API keys, or server-side audio processing are required. GitHub serves the application files; selected reference samples remain on the device and are never sent with the font request.
 
-Browser storage belongs to an origin, not a downloaded folder. Before moving from the old local-file version or another host/port/browser, use **EXP** to export the six-slot preset bank, then **IMP** on the new URL. Keep that JSON as a backup. The existing storage key and bank format are unchanged. Projects on the same GitHub Pages origin share that storage key.
+Browser storage belongs to an origin, not a downloaded folder. Before moving from the old local-file version or another host/port/browser, use the export button to export the four-slot preset bank, then import it on the new URL. Keep that JSON as a backup. Presets use the `freekicktool-preset-bank-v1` key. Old v2 banks under the previous key are not converted or deleted; the new app starts with four empty slots. Projects on the same GitHub Pages origin share that storage key.
 
 ## Code organization
 
 | Layer | Files | Responsibility |
 | --- | --- | --- |
 | UI | `index.html`, `styles.css`, `js/ui.js` | Layout, labels, tooltips, control interaction, SVG plots, file pickers, and downloads. |
-| Audio engine | `js/audio-engine.js` | Synthesis, envelope math, FFT analysis, reference decoding, Web Audio playback, and WAV encoding. |
-| Application logic | `js/main.js`, `js/app.js`, `js/parameters.js` | Startup, current settings, parameter contract, transport, reference state, six-slot presets, storage, and coordinating UI/audio. |
+| Audio engine | `js/audio-engine.js` | Synthesis, envelope math, FFT analysis, reference decoding and normalization, Web Audio playback, and WAV encoding. |
+| Application logic | `js/main.js`, `js/app.js`, `js/parameters.js` | Startup, current settings, parameter contract, transport, reference state, four-slot presets, storage, and coordinating UI/audio. |
 
 The audio engine accepts plain parameter objects and has no DOM or browser-storage dependencies. The application layer owns the current sound; UI edits report values back to it. Both envelope graphics and synthesis use the same curve math.
 
 ## Development checks
 
-With Node.js 18 or later installed, run `npm test`. No `npm install` is needed. The suite covers synthesis duration and bounds, WAV encoding, spectral peak detection, preset compatibility, playback routing, reference preparation, application workflows, and static entry points. Browser checks are still needed for visual layout and audible output.
+With Node.js 18 or later installed, run `npm test`. No `npm install` is needed. The suite covers synthesis duration and bounds, WAV encoding, fundamental frequency detection, reference normalization, preset validation, playback routing, reference preparation, application workflows, and static entry points. Browser checks are still needed for visual layout and audible output.
 
 ## Using the instrument
 
-- Use the Key buttons to choose the body pitch from C1 to B1.
-- Shape the sine pitch and amplitude with the sliders and square curve handles. Drag handles horizontally and vertically, and double-click to reset their shapes.
-- Adjust the noise click and Tone controls. Drive at 0% bypasses saturation. Band EQ, Band Q, and Band gain shape a bell EQ after Drive.
-- Audition the generated kick with Play or F when the page has focus. Press R to play a loaded reference kick. F and R also work while a slider is focused, but are disabled while typing in a value editor or BPM field. Use BPM and Repeat to loop generated hits.
-- Load a local reference sample to hear it with the headphone button and compare its waveform, spectrum, and detected peak frequency. REF toggles its visuals and the X button unloads it. FKT independently toggles the generated kick’s visuals. Eye icons indicate visibility. Audio stays local.
-- Select a preset slot and use SAV to save or DEL to empty it. EXP and IMP export and import the complete six-slot bank.
-- Use Bounce .wav to download a mono 48 kHz, 24-bit WAV with the selected Length and a local timestamp in its name.
+- Use the Sine pitch env. tab to set Start, Time, End, and the pitch Curve. Start is in Hz and cannot go below End. Start at End holds one steady pitch. End uses − and + buttons from C1 to B1. Double-click Start to reset it to two octaves above End. Double-click Time to reset it.
+- Use the Sine amplitude env. tab to set Attack, Hold, Decay, and the body Curve. Use the Noise amplitude env. tab to set Click freq., Click width, Click level, Attack, and Decay.
+- Use the Shape tab to set Drive, Phase below Drive, and a cut-only mid EQ with Mid freq., Mid gain, and Q. Drive at 0% bypasses saturation. Mid gain at 0 dB bypasses the EQ. Phase turns from −180° to +180°.
+- Use the waveform view button before FKT to cycle the waveform zoom through 1/4, 1/8, and 1/16 of a bar at the set BPM. Length does not change the zoom. The view is greyed after Fade out. Dashed lines mark each 1/4 bar and dotted lines mark each 1/16 bar.
+- Audition the generated kick with Play or F when the page has focus. Press R to play a loaded reference kick. F and R also work while a slider is focused, but are disabled while typing in a value editor or BPM field. BPM defaults to 135 and ranges from 30 to 300. Loop repeats generated hits once per beat.
+- Length defaults to 1/8 bar at the set BPM (222 ms at 135 BPM) and follows BPM while it stays on its default. Double-click Length to reset it to that value. Its maximum is 1,000 ms.
+- Load a local reference sample to hear it with the headphone button and compare its waveform, spectrum, and fundamental frequency. The normalize toggle beside the headphone button boosts the reference until its loudest peak reaches 0 dB. The waveform, spectrum, readout, and playback then use that boosted version. REF toggles its visuals and the X button unloads it. FKT independently toggles the generated kick’s visuals. Audio stays local.
+- Select a preset slot. Clicking a slot only selects it. Use the Load button to load the chosen slot; it is greyed when the slot is empty. Use the Save, Delete, Export, and Import icon buttons for the complete four-slot bank. Export uses `FreeKickTool_presets.json`.
+- Use Bounce WAV to download a mono 48 kHz, 24-bit WAV with the selected Length and a local timestamp in its name.
 
 Double-click a slider to restore its default. Double-click a numeric slider readout to type an exact value, then press Enter to apply it or Escape to cancel.
 
@@ -65,13 +67,13 @@ Double-click a slider to restore its default. Double-click a numeric slider read
 ### Generated kick
 
 ```text
-Key + Pitch Amount + Pitch Time + Pitch Curve
+Start Hz + Pitch Time + Pitch Curve + End note
                     |
                     v
               Sine oscillator
                     |
        Sine amplitude envelope
-       Attack + Decay + Curve
+       Attack + Hold + Decay + Curve
                     |
                     +-----------------------+
                                             |
@@ -91,27 +93,29 @@ Click level                                 |
                                             |
                                           Drive
                                             |
-                                         Bell EQ
-                               Band EQ + Band Q + Band gain
+                                         Phase
+                                            |
+                                    Mid EQ (cut only)
+                               Mid freq. + Mid gain + Q
                                             |
                                           Gain
                                             |
-                                         Fade out
+                                  Fade out inside Length
                                             |
                                   Clamp to full scale
                                             |
                               Mono one-shot at selected Length
 ```
 
-Key sets the sine’s destination frequency from C1 to B1. Amount determines how far above that frequency the oscillator starts, and Time and the two-axis pitch Curve shape its fall. Amount at 0 st holds the oscillator at the selected note. The sine amplitude envelope supplies a linear Attack followed by the shaped Decay. The body Curve changes the decay shape.
+End sets the sine’s destination note from C1 to B1. Start sets the starting pitch in hertz and is held at or above End. A Start at End gives no sweep. Time and the two-axis pitch Curve shape the fall from Start to End. The sine amplitude envelope supplies a linear Attack, a full-level Hold, and the shaped Decay. The body Curve changes the decay shape.
 
 The click starts as repeatable white noise. Click freq. and Click width set the cutoffs of a high-pass followed by a low-pass filter, producing a broad band-pass response. Its own Attack, exponential Decay, and Click level scale the filtered noise before it joins the sine body.
 
-Drive saturates the sum of both sources. At 0%, the saturation stage passes the signal through directly. Above 0%, it uses `tanh(signal × drive) / tanh(drive)`, where `drive = 1 + Drive / 25`.
+Drive saturates the sum of both sources. At 0%, the saturation stage passes the signal through directly. Above 0%, it uses `tanh(signal × drive) / tanh(drive)`, where `drive = 1 + Drive / 25`. Phase shifts the sine start point after Drive, from −180° to +180°.
 
-The bell EQ follows Drive, so it can shape harmonics introduced by saturation. Band EQ chooses its center frequency, Band Q sets its width, and Band gain boosts or cuts the band. Band gain at 0 dB bypasses the EQ.
+A cut-only bell EQ follows Drive and Phase. Mid freq. chooses its center frequency from 100 to 1,500 Hz, Q sets its width, and Mid gain cuts from 0 to −12 dB. Mid gain at 0 dB bypasses the EQ.
 
-Gain scales the complete sound in 0.1 dB steps. Fade out applies a linear fade at the end of Length, with its duration capped at Length. The final stage clamps samples to full scale, between −1 and +1. This clamp also applies when Drive is 0%, so gain or EQ boosts can still cause clipping. Length fixes the one-shot duration at 100–2,000 ms, including the fade.
+Gain scales the complete sound in 0.1 dB steps. Fade out applies a linear fade at the end of Length, with its duration capped at Length. The final stage clamps samples to full scale, between −1 and +1. Length fixes the one-shot duration at 100–1,000 ms, including the fade.
 
 ### Audition, analysis, and WAV bounce
 
@@ -119,11 +123,11 @@ All generated audio routes use the signal path above with a fresh oscillator pha
 
 | Route | Source and processing | Destination |
 | --- | --- | --- |
-| Play, F, and Repeat | Render a fresh mono one-shot at the browser AudioContext sample rate. | Audio buffer source → live spectrum analyzer → browser audio output. |
-| Waveform and detected peak frequency | Render the current settings at 24 kHz. | Waveform plot and FreeKickTool frequency readout. |
-| Bounce .wav | Render the current settings at 48 kHz. | Mono 24-bit PCM WAV download. |
+| Play, F, and Loop | Render a fresh mono one-shot at the browser AudioContext sample rate. | Audio buffer source → live spectrum analyzer → browser audio output. |
+| Waveform and fundamental frequency | Render the current settings at 24 kHz. | Waveform plot and FreeKickTool frequency readout. |
+| Bounce WAV | Render the current settings at 48 kHz. | Mono 24-bit PCM WAV download. |
 
-Repeat triggers one hit per beat at the selected BPM. Each new generated hit stops the preceding generated hit, so a long tail can end at the next beat. The live analyzer displays the post-output signal, with peak hold restarted on each hit. The frequency readout measures the strongest peak in the whole sample’s averaged power spectrum. A louder harmonic determines the displayed frequency even when the fundamental is lower. Silent input displays “No peak detected”.
+Loop triggers one hit per beat at the selected BPM. Each new generated hit stops the preceding generated hit, so a long tail can end at the next beat. The live analyzer displays the post-output signal, with peak hold restarted on each hit. The FreeKickTool frequency readout shows the End note frequency. Silent input displays “No peak detected”.
 
 WAV bounce generates the complete selected Length independently of audition playback. It encodes the final samples as signed 24-bit PCM and adds the browser’s local `_yyyymmdd_hhmm` timestamp to the filename.
 
@@ -140,18 +144,23 @@ Align onset at 1% of the sample peak
     |
 Keep up to 2 seconds from the onset
     |
+    +--> Normalize toggle --> boost peak to 0 dB
+    |          |
+    |          v
+    |    Shown reference (waveform, spectrum, readout, playback)
+    |
     +--> Headphone button / R --> Audio buffer source --> Browser audio output
     |
     +--> Reference waveform
     |
     +--> Averaged spectrum
     |
-    +--> Strongest spectral peak --> Reference frequency
+    +--> Fundamental frequency --> Reference frequency
 ```
 
-Reference playback uses the decoded sample rate and routes directly to browser output. Synth envelopes, Drive, bell EQ, Gain, and Fade out apply to the generated kick. The headphone route plays the prepared reference at its retained sample level.
+Reference playback uses the decoded sample rate and routes directly to browser output. Synth envelopes, Drive, Phase, Mid EQ, Gain, and Fade out apply to the generated kick. The headphone route plays the prepared reference at its retained sample level, or its normalized level while the normalize toggle is on.
 
-The reference spectrum averages power across Hann-windowed FFT frames. Its waveform shares a timeline with the generated waveform, using the longer duration of the two. Reference audio and overlays stay in browser memory for the session.
+The reference spectrum averages power across Hann-windowed FFT frames. Its waveform shares a timeline with the generated waveform. Reference audio and overlays stay in browser memory for the session.
 
 FKT and REF control visual visibility. They leave both audio routes active and independent. If both sources are played together, they mix at the browser audio destination. WAV bounce contains the generated kick.
 

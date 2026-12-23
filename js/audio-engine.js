@@ -41,16 +41,17 @@ function bellEqCoefficients(sampleRate, centerFrequency, q, gainDb) {
 }
 
 function generateSamples(parameters, sampleRate) {
-  const midi = parameters.key;
   const duration = parameters.length / 1000;
   const sampleCount = Math.max(1, Math.ceil(sampleRate * duration));
   const samples = new Float32Array(sampleCount);
-  const base = frequency(midi);
-  const pitchRatio = Math.pow(2, parameters.pitchAmount / 12);
+  const base = frequency(parameters.end);
+  const start = Math.max(parameters.start, base);
+  const sweepRange = start - base;
   const pitchTime = Math.max(0.004, parameters.pitchTime / 1000);
   const pitchScale = curveScale(parameters.pitchCurve);
   const pitchExponent = curveExponent(parameters.pitchCurveVertical);
   const bodyAttack = parameters.bodyAttack / 1000;
+  const bodyHold = parameters.bodyHold / 1000;
   const bodyTime = Math.max(0.02, parameters.bodyDecay / 1000) / 5.5;
   const bodyScale = curveScale(parameters.bodyCurve);
   const bodyExponent = curveExponent(parameters.bodyCurveVertical);
@@ -62,7 +63,8 @@ function generateSamples(parameters, sampleRate) {
   const outputGain = Math.pow(10, parameters.output / 20);
   const driveAmount = parameters.drive;
   const drive = 1 + driveAmount / 25;
-  const eq = bellEqCoefficients(sampleRate, parameters.eqFrequency, parameters.eqQ, parameters.eqGain);
+  const phaseOffset = parameters.phase * Math.PI / 180;
+  const eq = bellEqCoefficients(sampleRate, parameters.midFrequency, parameters.midQ, parameters.midGain);
   let eqState1 = 0;
   let eqState2 = 0;
   const fadeOut = Math.min(duration, parameters.fadeOut / 1000);
@@ -84,13 +86,14 @@ function generateSamples(parameters, sampleRate) {
   for (let i = 0; i < sampleCount; i += 1) {
     const t = i / sampleRate;
     const sweep = envelopeFall(t / pitchTime, pitchScale, pitchExponent);
-    const hz = base * (1 + (pitchRatio - 1) * sweep);
+    const hz = base + sweepRange * sweep;
     phase += (Math.PI * 2 * hz) / sampleRate;
 
-    const bodyRise = bodyAttack > 0 && t < bodyAttack ? t / bodyAttack : 1;
-    const bodyElapsed = Math.max(0, t - bodyAttack);
-    const bodyEnvelope = bodyRise * envelopeFall(bodyElapsed / bodyTime, bodyScale, bodyExponent);
-    const body = Math.sin(phase) * bodyEnvelope;
+    let bodyEnvelope;
+    if (bodyAttack > 0 && t < bodyAttack) bodyEnvelope = t / bodyAttack;
+    else if (t < bodyAttack + bodyHold) bodyEnvelope = 1;
+    else bodyEnvelope = envelopeFall(Math.max(0, t - bodyAttack - bodyHold) / bodyTime, bodyScale, bodyExponent);
+    const body = Math.sin(phase + phaseOffset) * bodyEnvelope;
 
     seed = (seed * 16807) % 2147483647;
     const noiseValue = (seed / 2147483647) * 2 - 1;
@@ -158,6 +161,54 @@ function detectPeakFrequency(samples, sampleRate) {
     if (curvature < 0) offset = Math.max(-0.5, Math.min(0.5, (left - right) / (2 * curvature)));
   }
   return (strongestBin + offset) * binWidth;
+}
+
+// Estimate the fundamental of the settled tail with normalized autocorrelation.
+function detectFundamentalFrequency(samples, sampleRate) {
+  let peak = 0;
+  for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+  if (peak < 0.00001) return null;
+  let activeEnd = samples.length - 1;
+  while (activeEnd > 0 && Math.abs(samples[activeEnd]) < peak * 0.01) activeEnd -= 1;
+  const activeLength = activeEnd + 1;
+  const segment = samples.subarray(Math.floor(activeLength * 0.7), Math.max(1, Math.floor(activeLength * 0.98)));
+  const length = segment.length;
+  const minLag = Math.max(1, Math.floor(sampleRate / 500));
+  const maxLag = Math.min(length - 2, Math.ceil(sampleRate / 25));
+  if (maxLag <= minLag) return detectPeakFrequency(samples, sampleRate);
+
+  const correlation = new Float64Array(maxLag + 1);
+  let strongest = 0;
+  for (let lag = minLag; lag <= maxLag; lag += 1) {
+    let sum = 0;
+    let left = 0;
+    let right = 0;
+    for (let i = 0; i + lag < length; i += 1) {
+      sum += segment[i] * segment[i + lag];
+      left += segment[i] * segment[i];
+      right += segment[i + lag] * segment[i + lag];
+    }
+    correlation[lag] = sum / Math.sqrt(left * right || 1);
+    strongest = Math.max(strongest, correlation[lag]);
+  }
+  if (strongest < 0.2) return detectPeakFrequency(samples, sampleRate);
+
+  // The first strong peak is the fundamental period, not a longer subharmonic.
+  let bestLag = -1;
+  for (let lag = minLag + 1; lag < maxLag; lag += 1) {
+    if (correlation[lag] >= correlation[lag - 1] && correlation[lag] >= correlation[lag + 1]
+      && correlation[lag] >= 0.9 * strongest) {
+      bestLag = lag;
+      break;
+    }
+  }
+  if (bestLag < 0) return detectPeakFrequency(samples, sampleRate);
+  const left = correlation[bestLag - 1];
+  const center = correlation[bestLag];
+  const right = correlation[bestLag + 1];
+  const curvature = left - 2 * center + right;
+  const offset = curvature ? 0.5 * (left - right) / curvature : 0;
+  return sampleRate / (bestLag + offset);
 }
 
 function fftInPlace(real, imaginary) {
@@ -275,7 +326,6 @@ function analyzeReferenceSpectrum(referenceData) {
   return levels;
 }
 
-
 export class AudioEngine {
   constructor({ createContext = () => new AudioContext() } = {}) {
     this.createContext = createContext;
@@ -381,5 +431,16 @@ export class AudioEngine {
   }
 }
 
+// Boost the reference sample so its loudest peak reaches 0 dB.
+function normalizeReference(reference) {
+  let peak = 0;
+  for (const sample of reference.samples) peak = Math.max(peak, Math.abs(sample));
+  if (!(peak > 0) || peak >= 1) return reference;
+  const gain = 1 / peak;
+  const samples = new Float32Array(reference.samples.length);
+  for (let i = 0; i < samples.length; i += 1) samples[i] = reference.samples[i] * gain;
+  return { samples, sampleRate: reference.sampleRate };
+}
+
 export { noteLabel, frequency, curveScale, curveExponent, envelopeFall,
-  generateSamples, detectPeakFrequency, analyzeReferenceSpectrum, encodeWav24 };
+  normalizeReference, generateSamples, detectPeakFrequency, detectFundamentalFrequency, analyzeReferenceSpectrum, encodeWav24 };

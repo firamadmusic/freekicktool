@@ -27,10 +27,15 @@ export function createUI(actions) {
       next.focus();
     });
   });
-  const key = { value: 28, min: 24, max: 35 };
-  const keyName = document.getElementById('key-name');
-  const keyFrequency = document.getElementById('key-frequency');
+  const end = { value: 28, min: 24, max: 35 };
+  const endName = document.getElementById('end-name');
+  const endFrequency = document.getElementById('end-frequency');
   const waveformPath = document.getElementById('waveform-path');
+  const waveformMarkers = document.getElementById('waveform-markers');
+  const waveformFade = document.getElementById('waveform-fade');
+  const waveformAfter = document.getElementById('waveform-after');
+  const waveformViewButton = document.getElementById('waveform-view');
+  const waveformViewLabel = document.getElementById('waveform-view-label');
   const waveformReferencePath = document.getElementById('waveform-reference');
   const spectrumGrid = document.getElementById('spectrum-grid');
   const spectrumReferencePath = document.getElementById('spectrum-reference');
@@ -43,6 +48,7 @@ export function createUI(actions) {
   const loopButton = document.getElementById('loop');
   const exportButton = document.getElementById('export-wav');
   const presetButtons = [...document.querySelectorAll('[data-preset-slot]')];
+  const loadPresetButton = document.getElementById('load-preset');
   const savePresetButton = document.getElementById('save-preset');
   const clearPresetButton = document.getElementById('clear-preset');
   const exportPresetsButton = document.getElementById('export-presets');
@@ -50,14 +56,16 @@ export function createUI(actions) {
   const presetFileInput = document.getElementById('preset-file');
   const loadReferenceButton = document.getElementById('load-reference');
   const playReferenceButton = document.getElementById('play-reference');
+  const normalizeReferenceButton = document.getElementById('normalize-reference');
   const clearReferenceButton = document.getElementById('clear-reference');
   const toggleReferenceButton = document.getElementById('toggle-reference');
   const toggleGeneratedButton = document.getElementById('toggle-generated');
   const referenceFileInput = document.getElementById('reference-file');
   const fields = {
-    pitchAmount: document.getElementById('pitch-amount'),
+    start: document.getElementById('start'),
     pitchTime: document.getElementById('pitch-time'),
     bodyAttack: document.getElementById('body-attack'),
+    bodyHold: document.getElementById('body-hold'),
     bodyDecay: document.getElementById('body-decay'),
     clickFrequency: document.getElementById('click-frequency'),
     clickWidth: document.getElementById('click-width'),
@@ -65,9 +73,10 @@ export function createUI(actions) {
     clickAttack: document.getElementById('click-attack'),
     clickDecay: document.getElementById('click-decay'),
     drive: document.getElementById('drive'),
-    eqFrequency: document.getElementById('eq-frequency'),
-    eqQ: document.getElementById('eq-q'),
-    eqGain: document.getElementById('eq-gain'),
+    phase: document.getElementById('phase'),
+    midFrequency: document.getElementById('mid-frequency'),
+    midGain: document.getElementById('mid-gain'),
+    midQ: document.getElementById('mid-q'),
     output: document.getElementById('output'),
     length: document.getElementById('length'),
     fadeOut: document.getElementById('fade-out')
@@ -82,14 +91,25 @@ export function createUI(actions) {
   const curvePlotSize = 36;
 
   let referenceData = null;
+  let currentBpm = defaults.bpm;
+  // Waveform zoom window as a fraction of one beat (1/4 bar), independent of Length.
+  const waveformViews = [
+    { label: '1/4', beatFraction: 1 },
+    { label: '1/8', beatFraction: 0.5 },
+    { label: '1/16', beatFraction: 0.25 }
+  ];
+  let waveformViewIndex = 0;
   const spectrumPeaks = new Float32Array(320);
   function render() { actions.change(captureParameters()); }
   function captureParameters() {
-    return { key: Number(key.value), ...envelopeShapes,
+    // Start is held at or above End so the pitch always falls.
+    const endHz = frequency(Number(end.value));
+    if (Number(fields.start.value) < endHz) fields.start.value = String(Math.ceil(endHz * 10) / 10);
+    return { end: Number(end.value), ...envelopeShapes,
       ...Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, Number(field.value)])) };
   }
   function setParameters(parameters) {
-    key.value = parameters.key;
+    end.value = parameters.end;
     Object.entries(fields).forEach(([name, field]) => { field.value = String(parameters[name]); });
     Object.keys(envelopeShapes).forEach((name) => { envelopeShapes[name] = parameters[name]; });
   }
@@ -115,12 +135,14 @@ export function createUI(actions) {
   function curveGeometry(name) {
     const isPitch = name === 'pitchCurve';
     const attack = isPitch ? 0 : Number(fields.bodyAttack.value) / 1000;
+    const hold = isPitch ? 0 : Number(fields.bodyHold.value) / 1000;
     const timeConstant = isPitch ? pitchTimeConstant() : bodyTimeConstant();
-    const duration = attack + 5.5 * timeConstant;
+    const duration = attack + hold + 5.5 * timeConstant;
     return {
       attackWidth: curvePlotSize * attack / duration,
+      holdWidth: curvePlotSize * hold / duration,
       timeConstantWidth: curvePlotSize * timeConstant / duration,
-      hasSweep: !isPitch || Number(fields.pitchAmount.value) > 0
+      hasSweep: isPitch ? Number(fields.start.value) > frequency(Number(end.value)) : true
     };
   }
 
@@ -135,13 +157,21 @@ export function createUI(actions) {
       const scale = curveScale(shape);
       const vertical = envelopeShapes[name + 'Vertical'];
       const exponent = curveExponent(vertical);
-      const { attackWidth, timeConstantWidth, hasSweep } = curveGeometry(name);
+      const { attackWidth, holdWidth, timeConstantWidth, hasSweep } = curveGeometry(name);
       const bottom = curvePlotStart + curvePlotSize;
-      const startX = curvePlotStart + attackWidth;
-      const commands = attackWidth > 0 ? [`M${curvePlotStart} ${bottom}`] : [];
+      const top = curvePlotStart;
+      const startX = curvePlotStart + attackWidth + holdWidth;
+      const commands = [];
+      if (attackWidth > 0) {
+        commands.push(`M${curvePlotStart} ${bottom}`, `L${(curvePlotStart + attackWidth).toFixed(2)} ${top}`);
+      }
+      if (holdWidth > 0) {
+        const holdX = startX.toFixed(2);
+        commands.push(`${commands.length ? 'L' : 'M'}${holdX} ${top}`);
+      }
 
       for (let i = 0; i <= 48; i += 1) {
-        const offset = (curvePlotSize - attackWidth) * i / 48;
+        const offset = (curvePlotSize - attackWidth - holdWidth) * i / 48;
         const level = hasSweep ? envelopeFall(offset / timeConstantWidth, scale, exponent) : 0;
         const x = startX + offset;
         const y = bottom - curvePlotSize * level;
@@ -149,7 +179,7 @@ export function createUI(actions) {
       }
 
       const handle = graph.querySelector('rect');
-      const handleX = startX + (curvePlotSize - attackWidth) * curveHandleProgress(scale) / Math.log1p(3) * 0.45;
+      const handleX = startX + (curvePlotSize - attackWidth - holdWidth) * curveHandleProgress(scale) / Math.log1p(3) * 0.45;
       const handleY = bottom - (hasSweep ? curvePlotSize * 0.25 ** exponent : 0);
       handle.setAttribute('x', String(handleX - 4));
       handle.setAttribute('y', String(handleY - 4));
@@ -271,33 +301,38 @@ export function createUI(actions) {
   function updatePresetButtons(presetBank, selectedPresetSlot) {
     presetButtons.forEach((button, index) => {
       const filled = presetBank.slots[index] !== null;
+      const active = index === selectedPresetSlot;
       button.dataset.filled = String(filled);
-      button.setAttribute('aria-pressed', String(index === selectedPresetSlot));
-      button.setAttribute('aria-label', `Preset ${index + 1}, ${filled ? 'saved' : 'empty'}`);
+      button.setAttribute('aria-pressed', String(active));
+      button.setAttribute('aria-label', `Preset ${index + 1}, ${filled ? 'has a preset' : 'no preset'}${active ? ', active' : ''}`);
     });
+    loadPresetButton.disabled = presetBank.slots[selectedPresetSlot] === null;
   }
 
-  function renderPreview(parameters, preview, reference, detectedFrequency) {
+  function renderPreview(parameters, preview, reference, detectedFrequency, bpm = defaults.bpm) {
+    currentBpm = bpm;
     setParameters(parameters);
     referenceData = reference;
     renderEnvelopeCurves();
     Object.values(fields).forEach(updateRangeProgress);
-    const midi = Number(key.value);
-    keyName.textContent = noteLabel(midi);
-    keyFrequency.textContent = `${frequency(midi).toFixed(1)} Hz`;
-    setOutput(fields.pitchAmount, fields.pitchAmount.value, ' st', '+');
-    setOutput(fields.pitchTime, fields.pitchTime.value, ' ms');
-    setOutput(fields.bodyAttack, fields.bodyAttack.value, ' ms');
-    setOutput(fields.bodyDecay, fields.bodyDecay.value, ' ms');
+    const midi = Number(end.value);
+    endName.textContent = noteLabel(midi);
+    endFrequency.textContent = `${frequency(midi).toFixed(1)} Hz`;
+    setOutput(fields.start, Number(fields.start.value).toFixed(1), ' Hz');
+    setOutput(fields.pitchTime, Number(fields.pitchTime.value).toFixed(1), ' ms');
+    setOutput(fields.bodyAttack, Number(fields.bodyAttack.value).toFixed(1), ' ms');
+    setOutput(fields.bodyHold, Number(fields.bodyHold.value).toFixed(1), ' ms');
+    setOutput(fields.bodyDecay, Number(fields.bodyDecay.value).toFixed(1), ' ms');
     setOutput(fields.clickFrequency, fields.clickFrequency.value, ' Hz');
     setOutput(fields.clickWidth, fields.clickWidth.value, ' oct');
-    setOutput(fields.clickLevel, fields.clickLevel.value, ' dB');
-    setOutput(fields.clickAttack, fields.clickAttack.value, ' ms');
-    setOutput(fields.clickDecay, fields.clickDecay.value, ' ms');
+    setOutput(fields.clickLevel, Number(fields.clickLevel.value).toFixed(1), ' dB');
+    setOutput(fields.clickAttack, Number(fields.clickAttack.value).toFixed(1), ' ms');
+    setOutput(fields.clickDecay, Number(fields.clickDecay.value).toFixed(1), ' ms');
     setOutput(fields.drive, fields.drive.value, '%');
-    setOutput(fields.eqFrequency, fields.eqFrequency.value, ' Hz');
-    setOutput(fields.eqQ, fields.eqQ.value, '');
-    setOutput(fields.eqGain, fields.eqGain.value, ' dB');
+    setOutput(fields.phase, fields.phase.value, '°');
+    setOutput(fields.midFrequency, fields.midFrequency.value, ' Hz');
+    setOutput(fields.midGain, Number(fields.midGain.value).toFixed(1), ' dB');
+    setOutput(fields.midQ, fields.midQ.value, '');
     setOutput(fields.output, Number(fields.output.value).toFixed(1), ' dB');
     setOutput(fields.length, fields.length.value, ' ms');
     setOutput(fields.fadeOut, fields.fadeOut.value, ' ms');
@@ -308,9 +343,8 @@ export function createUI(actions) {
     const points = 420;
     const previewSampleRate = 24000;
     generatedPitchReadout.textContent = pitchReadoutText('FreeKickTool', detectedFrequency);
-    const previewDuration = preview.length / previewSampleRate;
-    const referenceDuration = referenceData ? referenceData.samples.length / referenceData.sampleRate : 0;
-    const timelineDuration = Math.max(previewDuration, referenceDuration);
+    const view = waveformViews[waveformViewIndex];
+    const timelineDuration = (60 / currentBpm) * view.beatFraction;
     const path = [];
     const referencePath = [];
 
@@ -332,6 +366,76 @@ export function createUI(actions) {
     }
     waveformPath.setAttribute('d', path.join(' '));
     waveformReferencePath.setAttribute('d', referencePath.join(' '));
+    renderBpmMarkers(bpm, timelineDuration, width, height);
+    renderFadeTriangle(timelineDuration, width, center);
+    renderAfterFade(timelineDuration, width, center);
+  }
+
+  // Shade the part of the view after Fade out at the same height as the fade
+  // triangle. With a fade, both parts join into one outlined shape.
+  function renderAfterFade(timelineDuration, width, center) {
+    const fadeSeconds = Number(fields.fadeOut.value) / 1000;
+    const soundSeconds = Number(fields.length.value) / 1000;
+    const top = center - 58;
+    const bottom = center + 58;
+    if (!(timelineDuration > 0) || !(soundSeconds > 0) || soundSeconds >= timelineDuration) {
+      waveformAfter.setAttribute('width', '0');
+      return;
+    }
+    const xEnd = (soundSeconds / timelineDuration) * width;
+    if (fadeSeconds > 0) {
+      const fadeStart = Math.max(0, soundSeconds - fadeSeconds);
+      const xStart = (fadeStart / timelineDuration) * width;
+      waveformFade.setAttribute('points', `${xStart.toFixed(2)},${top} ${width},${top} ${width},${bottom} ${xEnd.toFixed(2)},${bottom}`);
+      waveformAfter.setAttribute('width', '0');
+      return;
+    }
+    waveformAfter.setAttribute('x', xEnd.toFixed(2));
+    waveformAfter.setAttribute('y', String(top));
+    waveformAfter.setAttribute('width', Math.max(0, width - xEnd).toFixed(2));
+    waveformAfter.setAttribute('height', String(bottom - top));
+  }
+
+  function updateWaveformViewButton() {
+    const { label } = waveformViews[waveformViewIndex];
+    waveformViewLabel.textContent = label;
+    waveformViewButton.setAttribute('aria-label', `Waveform view ${label} bar. Click to change.`);
+  }
+
+  // Right triangle at the end of the sound: flat top and vertical right edge
+  // meet at the top-right corner; the sloped edge is the linear fade ramp.
+  function renderFadeTriangle(timelineDuration, width, center) {
+    const fadeSeconds = Number(fields.fadeOut.value) / 1000;
+    const soundSeconds = Number(fields.length.value) / 1000;
+    if (!(timelineDuration > 0) || !(fadeSeconds > 0) || !(soundSeconds > 0)) {
+      waveformFade.setAttribute('points', '');
+      return;
+    }
+    const fadeStart = Math.max(0, soundSeconds - fadeSeconds);
+    const xStart = (Math.min(fadeStart, timelineDuration) / timelineDuration) * width;
+    const xEnd = (Math.min(soundSeconds, timelineDuration) / timelineDuration) * width;
+    const top = center - 58;
+    const bottom = center + 58;
+    waveformFade.setAttribute('points', `${xStart.toFixed(2)},${top} ${xEnd.toFixed(2)},${top} ${xEnd.toFixed(2)},${bottom}`);
+  }
+
+  // A dashed marker each 1/4 bar (one beat at the set BPM) and a dotted
+  // marker each 1/16 bar on the waveform timeline.
+  function renderBpmMarkers(bpm, timelineDuration, width, height) {
+    waveformMarkers.replaceChildren();
+    if (!(timelineDuration > 0) || !(bpm > 0)) return;
+    const sixteenthDuration = 60 / bpm / 4;
+    const namespace = 'http://www.w3.org/2000/svg';
+    for (let steps = 1; steps * sixteenthDuration <= timelineDuration + 1e-6; steps += 1) {
+      const x = (steps * sixteenthDuration / timelineDuration) * width;
+      const line = document.createElementNS(namespace, 'line');
+      line.setAttribute('x1', x.toFixed(2));
+      line.setAttribute('x2', x.toFixed(2));
+      line.setAttribute('y1', '0');
+      line.setAttribute('y2', String(height));
+      line.setAttribute('class', steps % 4 === 0 ? 'waveform-marker waveform-marker-beat' : 'waveform-marker');
+      waveformMarkers.append(line);
+    }
   }
 
   function pitchReadoutText(source, hz) {
@@ -431,7 +535,7 @@ export function createUI(actions) {
   function setReference(reference, detectedFrequency, levels) {
     referenceData = reference;
     referencePitchReadout.textContent = reference ? pitchReadoutText('Reference', detectedFrequency) : '';
-    [playReferenceButton, clearReferenceButton, toggleReferenceButton].forEach(button => { button.disabled = !reference; });
+    [playReferenceButton, clearReferenceButton, toggleReferenceButton, normalizeReferenceButton].forEach(button => { button.disabled = !reference; });
     if (!reference) referenceFileInput.value = '';
     const path = levels ? Array.from(levels, (level, i) =>
       `${i ? 'L' : 'M'}${(i / (levels.length - 1) * 640).toFixed(2)} ${(150 - level * 150).toFixed(2)}`).join(' ') : '';
@@ -457,15 +561,24 @@ export function createUI(actions) {
     const range = display.closest('.control-row').querySelector('input[type="range"]');
     beginValueEdit(display, range);
   });
+  function startDefault() {
+    // Start default is two octaves above the current End, rounded to the slider step.
+    return Math.round(frequency(Number(end.value)) * 4 * 10) / 10;
+  }
+  function lengthDefault() {
+    // Length default is 1/8 bar (half a beat) at the current BPM, in whole milliseconds.
+    return Math.min(1000, Math.max(100, Math.round(30000 / currentBpm)));
+  }
   Object.entries(fields).forEach(([name, field]) => {
     field.addEventListener('dblclick', () => {
-      field.value = defaults[name];
+      field.value = name === 'start' ? startDefault() : name === 'length' ? lengthDefault() : defaults[name];
       render();
     });
   });
   presetButtons.forEach((button, index) => {
     button.addEventListener('click', () => actions.selectPreset(index));
   });
+  loadPresetButton.addEventListener('click', actions.loadPreset);
   savePresetButton.addEventListener('click', actions.savePreset);
   clearPresetButton.addEventListener('click', actions.clearPreset);
   exportPresetsButton.addEventListener('click', actions.exportPresets);
@@ -477,6 +590,7 @@ export function createUI(actions) {
     const [file] = presetFileInput.files;
     if (file) actions.importPresets(file);
   });
+  normalizeReferenceButton.addEventListener('click', actions.toggleReferenceNormalize);
   loadReferenceButton.addEventListener('click', () => {
     referenceFileInput.value = '';
     referenceFileInput.click();
@@ -489,6 +603,11 @@ export function createUI(actions) {
   clearReferenceButton.addEventListener('click', actions.clearReference);
   toggleReferenceButton.addEventListener('click', actions.toggleReference);
   toggleGeneratedButton.addEventListener('click', actions.toggleGenerated);
+  waveformViewButton.addEventListener('click', () => {
+    waveformViewIndex = (waveformViewIndex + 1) % waveformViews.length;
+    updateWaveformViewButton();
+    render();
+  });
   playButton.addEventListener('click', actions.play);
   loopButton.addEventListener('click', actions.toggleLoop);
   bpmInput.addEventListener('input', () => {
@@ -504,11 +623,12 @@ export function createUI(actions) {
     playReference: actions.playReference,
     canPlayReference: () => !playReferenceButton.disabled
   });
-  document.getElementById('key-down').addEventListener('click', () => { key.value = Math.max(Number(key.min), Number(key.value) - 1); render(); });
-  document.getElementById('key-up').addEventListener('click', () => { key.value = Math.min(Number(key.max), Number(key.value) + 1); render(); });
+  document.getElementById('end-down').addEventListener('click', () => { end.value = Math.max(Number(end.min), Number(end.value) - 1); render(); });
+  document.getElementById('end-up').addEventListener('click', () => { end.value = Math.min(Number(end.max), Number(end.value) + 1); render(); });
   document.getElementById('reset').addEventListener('click', actions.reset);
 
   renderSpectrumGrid();
+  updateWaveformViewButton();
   return {
     render: renderPreview,
     setReference,
@@ -517,6 +637,10 @@ export function createUI(actions) {
     drawSpectrum,
     resetPeaks: () => spectrumPeaks.fill(0),
     updatePresets: updatePresetButtons,
+    setReferenceNormalized: normalized => {
+      normalizeReferenceButton.setAttribute('aria-pressed', String(normalized));
+      normalizeReferenceButton.setAttribute('aria-label', `${normalized ? 'Turn off' : 'Turn on'} reference normalization`);
+    },
     setLoop: enabled => loopButton.setAttribute('aria-pressed', String(enabled)),
     setBpm: bpm => { bpmInput.value = String(bpm); },
     setReferenceLoading: loading => {

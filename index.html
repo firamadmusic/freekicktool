@@ -21,9 +21,13 @@
     <section class="card preview-card" aria-label="Waveform preview">
       <div class="plot-frame">
         <svg class="plot waveform" viewBox="0 0 640 150" preserveAspectRatio="none" role="img" aria-label="Preview of the generated kick waveform">
-          <line x1="0" x2="640" y1="75" y2="75" class="spectrum-grid-line"></line>
+          <line x1="0" x2="640" y1="17" y2="17" class="spectrum-grid-line waveform-zero"></line>
+          <line x1="0" x2="640" y1="133" y2="133" class="spectrum-grid-line waveform-zero"></line>
+          <rect class="waveform-fade waveform-after" id="waveform-after" x="0" y="0" width="0" height="0"></rect>
+          <polygon class="waveform-fade" id="waveform-fade" points=""></polygon>
           <path class="waveform-reference" id="waveform-reference" d=""></path>
           <path class="waveform-line" id="waveform-path" d=""></path>
+          <g id="waveform-markers" aria-hidden="true"></g>
         </svg>
       </div>
       <div class="plot-frame">
@@ -40,20 +44,22 @@
       </div>
 
       <div class="reference-controls" aria-label="Reference sample controls">
-        <button class="button button-tonal" id="load-reference" type="button" data-help="Nothing is uploaded. Everything stays local in your browser.">Load reference</button>
-        <button class="icon-button" id="clear-reference" type="button" aria-label="Clear reference" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg></button>
-        <button class="icon-button" id="play-reference" type="button" aria-keyshortcuts="R" aria-label="Play reference" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8a6 6 0 0 1 12 0v4a2 2 0 0 1-2 2h-1V8h3M2 8h3v6H4a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="miter"></path></svg></button>
+        <button class="button button-tonal" id="load-reference" type="button" data-help="Loads an audio file to compare against your kick. The file stays on your computer and is never uploaded.">Load reference</button>
+        <button class="icon-button" id="clear-reference" type="button" aria-label="Clear reference" disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg></button>
+        <button class="icon-button" id="play-reference" type="button" aria-keyshortcuts="R" aria-label="Play reference" disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3c-4.97 0-9 4.03-9 9v7c0 1.1.9 2 2 2h4v-8H5v-1c0-3.87 3.13-7 7-7s7 3.13 7 7v1h-4v8h4c1.1 0 2-.9 2-2v-7c0-4.97-4.03-9-9-9z"></path></svg></button>
+        <button class="icon-button" id="normalize-reference" type="button" aria-pressed="false" aria-label="Normalize reference level" data-help="Boosts the reference sample until its loudest peak reaches 0 dB. The waveform and spectrum show this louder version, and reference playback uses it too." disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 20c-.29 0-.56-.06-.76-.15-.71-.37-1.21-.88-1.71-2.38-.51-1.56-1.47-2.29-2.39-3-.79-.61-1.61-1.24-2.32-2.53C9.29 10.98 9 9.93 9 9c0-2.8 2.2-5 5-5s5 2.2 5 5h2c0-3.93-3.07-7-7-7S7 5.07 7 9c0 1.26.38 2.65 1.07 3.9.91 1.65 1.98 2.48 2.85 3.15.81.62 1.39 1.07 1.71 2.05.6 1.82 1.37 2.84 2.73 3.55.51.23 1.07.35 1.64.35 2.21 0 4-1.79 4-4h-2c0 1.1-.9 2-2 2zM7.64 2.64 6.22 1.22C4.23 3.21 3 5.96 3 9s1.23 5.79 3.22 7.78l1.41-1.41C6.01 13.74 5 11.49 5 9s1.01-4.74 2.64-6.36zM11.5 9c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5-1.12-2.5-2.5-2.5-2.5 1.12-2.5 2.5z"></path></svg></button>
         <span class="spacer"></span>
-        <button class="chip" id="toggle-generated" type="button" aria-pressed="true" aria-label="Hide FreeKickTool visuals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><g class="eye-open"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></g><g class="eye-closed"><path d="m3 3 18 18M9 5.5A12 12 0 0 1 12 5c6.5 0 10 7 10 7a19 19 0 0 1-3 4M6 6a22 22 0 0 0-4 6s3.5 7 10 7c2 0 3.7-.6 5-1.5M10 10a3 3 0 0 0 4 4"></path></g></svg><span>FKT</span></button>
-        <button class="chip" id="toggle-reference" type="button" aria-pressed="true" aria-label="Hide reference visuals" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><g class="eye-open"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></g><g class="eye-closed"><path d="m3 3 18 18M9 5.5A12 12 0 0 1 12 5c6.5 0 10 7 10 7a19 19 0 0 1-3 4M6 6a22 22 0 0 0-4 6s3.5 7 10 7c2 0 3.7-.6 5-1.5M10 10a3 3 0 0 0 4 4"></path></g></svg><span>REF</span></button>
+        <button class="chip" id="waveform-view" type="button" aria-label="Waveform view 1/4 bar. Click to change." data-help="Sets the waveform zoom to 1/4, 1/8, or 1/16 of a bar at the set BPM. Length does not change the zoom."><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg><span id="waveform-view-label">1/4</span></button>
+        <button class="chip" id="toggle-generated" type="button" aria-pressed="true" aria-label="Hide FreeKickTool visuals"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="eye-open" d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"></path><path class="eye-closed" d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78 3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"></path></svg><span>FKT</span></button>
+        <button class="chip" id="toggle-reference" type="button" aria-pressed="true" aria-label="Hide reference visuals" disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="eye-open" d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"></path><path class="eye-closed" d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78 3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"></path></svg><span>REF</span></button>
         <input class="reference-file" id="reference-file" type="file" accept="audio/wav,audio/*">
       </div>
 
       <div class="transport" aria-label="Playback controls">
-        <button class="button button-filled play-button" id="play" type="button" aria-keyshortcuts="F" aria-label="Play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5 10 6 3 10.5Z" fill="currentColor"></path></svg></button>
-        <label class="bpm-field" for="bpm"><span class="control-label" tabindex="0" data-help="Sets the loop tempo. More shortens the time between kicks; less leaves more time between kicks.">BPM</span><input id="bpm" type="number" min="30" max="300" value="120" inputmode="numeric"></label>
-        <button class="icon-button" id="loop" type="button" aria-label="Loop at BPM" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="m16 3 4 4-4 4M20 7H7a4 4 0 0 0-4 4m5 10-4-4 4-4M4 17h13a4 4 0 0 0 4-4"></path></svg></button>
-        <button class="icon-button" id="reset" type="button" aria-label="Reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" fill="currentColor"></path></svg></button>
+        <button class="button button-filled play-button" id="play" type="button" aria-keyshortcuts="F" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button>
+        <label class="bpm-field" for="bpm"><span class="control-label" tabindex="0" data-help="Sets the bar tempo and loop speed. Higher is faster and leaves less time between kicks; lower is slower. The waveform shows a dashed line each 1/4 bar and a dotted line each 1/16 bar.">BPM</span><input id="bpm" type="number" min="30" max="300" value="135" inputmode="numeric"></label>
+        <button class="icon-button" id="loop" type="button" aria-label="Loop at BPM" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"></path></svg></button>
+        <button class="icon-button" id="reset" type="button" aria-label="Reset"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"></path></svg></button>
       </div>
 
       <section class="preset-bank" aria-label="Preset bank">
@@ -62,15 +68,14 @@
           <button class="slot" type="button" data-preset-slot="1" aria-pressed="false">2</button>
           <button class="slot" type="button" data-preset-slot="2" aria-pressed="false">3</button>
           <button class="slot" type="button" data-preset-slot="3" aria-pressed="false">4</button>
-          <button class="slot" type="button" data-preset-slot="4" aria-pressed="false">5</button>
-          <button class="slot" type="button" data-preset-slot="5" aria-pressed="false">6</button>
         </div>
         <span class="spacer"></span>
         <div class="preset-actions">
-          <button class="button button-tonal" id="save-preset" type="button" data-help="Stores the current kick settings in the selected preset slot. Existing values in that slot are replaced.">SAV</button>
-          <button class="button button-outlined" id="clear-preset" type="button" data-help="Clears the selected preset slot. The current kick settings remain unchanged.">DEL</button>
-          <button class="button button-outlined" id="export-presets" type="button" data-help="Downloads all six preset slots together in one FreeKickTool JSON file.">EXP</button>
-          <button class="button button-outlined" id="import-presets" type="button" data-help="Imports six preset slots from a FreeKickTool JSON file and replaces the locally stored preset bank.">IMP</button>
+          <button class="icon-button" id="load-preset" type="button" aria-label="Load selected preset" data-help="Loads the chosen preset slot into the controls. Greyed with no preset in that slot." disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"></path></svg></button>
+          <button class="icon-button" id="save-preset" type="button" aria-label="Save kick to selected preset slot" data-help="Saves the current kick to the chosen preset slot. Old settings in that slot are replaced."><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"></path></svg></button>
+          <button class="icon-button" id="clear-preset" type="button" aria-label="Delete preset in selected slot" data-help="Clears the chosen preset slot. Your current kick stays as it is."><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"></path></svg></button>
+          <button class="icon-button" id="export-presets" type="button" aria-label="Export preset bank" data-help="Downloads all four preset slots as one FreeKickTool JSON file."><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"></path></svg></button>
+          <button class="icon-button" id="import-presets" type="button" aria-label="Import preset bank" data-help="Loads four preset slots from a FreeKickTool JSON file. This replaces the presets saved in your browser."><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"></path></svg></button>
           <input class="preset-file" id="preset-file" type="file" accept="application/json,.json">
         </div>
       </section>
@@ -82,35 +87,38 @@
         <button class="tab" type="button" role="tab" id="tab-pitch" aria-controls="panel-pitch" aria-selected="true">Sine pitch env.</button>
         <button class="tab" type="button" role="tab" id="tab-body" aria-controls="panel-body" aria-selected="false" tabindex="-1">Sine amplitude env.</button>
         <button class="tab" type="button" role="tab" id="tab-click" aria-controls="panel-click" aria-selected="false" tabindex="-1">Noise amplitude env.</button>
-        <button class="tab" type="button" role="tab" id="tab-tone" aria-controls="panel-tone" aria-selected="false" tabindex="-1">Tone</button>
+        <button class="tab" type="button" role="tab" id="tab-tone" aria-controls="panel-tone" aria-selected="false" tabindex="-1">Shape</button>
       </div>
 
       <div class="tab-panel" role="tabpanel" id="panel-pitch" aria-labelledby="tab-pitch">
         <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="start" tabindex="0" data-help="Sets the starting pitch of the kick, in Hz. Higher gives a longer, sharper pitch drop and more punch at the front. Values below End snap to End. Double-click resets to two octaves above End.">Start</label>
+            <output>175.4 Hz</output>
+          </div>
+          <input id="start" type="range" min="30" max="500" step="0.1" value="175.4">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="pitch-time" tabindex="0" data-help="Sets how fast the pitch falls from Start to End. Shorter gives a tight, snappy punch. Longer gives a slower drop and a boomier feel.">Time</label>
+            <output>45.0 ms</output>
+          </div>
+          <input id="pitch-time" type="range" min="1" max="250" step="0.1" value="45">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <span class="control-label" tabindex="0" data-help="Sets the low note the kick settles on, from C1 to B1. Lower notes add sub weight; higher notes sound tighter. Notes near D and D-sharp keep less kick character.">End</span>
+            <span class="key-frequency" id="end-frequency">41.2 Hz</span>
+          </div>
           <div class="key-row">
-            <button class="stepper" id="key-down" type="button" aria-label="Lower key">−</button>
-            <output class="key-value" id="key-name">E1</output>
-            <button class="stepper" id="key-up" type="button" aria-label="Raise key">+</button>
+            <button class="stepper" id="end-down" type="button" aria-label="Lower End note">−</button>
+            <output class="key-value" id="end-name">E1</output>
+            <button class="stepper" id="end-up" type="button" aria-label="Raise End note">+</button>
           </div>
-          <span class="key-frequency" id="key-frequency">41.2 Hz</span>
         </div>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="pitch-amount" tabindex="0" data-help="Sets how far above the selected Key the sine oscillator starts. More creates a stronger downward pitch drop and harder punch; less gives a rounder, steadier tone.">Amount</label>
-            <output>+24 st</output>
-          </div>
-          <input id="pitch-amount" type="range" min="0" max="48" value="24">
-        </div>
-        <div class="control-row">
-          <div class="control-head">
-            <label class="control-label" for="pitch-time" tabindex="0" data-help="Sets how long the sine oscillator takes to fall to the selected Key. More gives a longer audible glide; less creates a faster snap.">Time</label>
-            <output>45 ms</output>
-          </div>
-          <input id="pitch-time" type="range" min="1" max="250" value="45">
-        </div>
-        <div class="control-row">
-          <div class="control-head">
-            <span class="control-label" tabindex="0" data-help="Drag the square horizontally and vertically to bend the pitch drop. Left or down brings the drop forward. Right or up holds it higher for longer. Double-click to reset both directions.">Curve</span>
+            <span class="control-label" tabindex="0" data-help="Drag the square to shape the pitch drop. Left or down makes the drop happen sooner for a tighter punch. Right or up holds the high pitch longer. Double-click resets both directions.">Curve</span>
           </div>
           <div class="curve-wrap">
             <svg class="curve envelope-curve" id="pitch-curve" viewBox="0 0 48 48" tabindex="0" role="slider" aria-label="Sine pitch curve shape" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-description="Drag in both directions. Arrow keys adjust each axis. Double-click or press Enter to reset both axes.">
@@ -124,21 +132,28 @@
       <div class="tab-panel" role="tabpanel" id="panel-body" aria-labelledby="tab-body" hidden>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="body-attack" tabindex="0" data-help="Sets how quickly the sine body reaches full level. More softens and delays the low body; less makes it begin immediately.">Attack</label>
-            <output>1 ms</output>
+            <label class="control-label" for="body-attack" tabindex="0" data-help="Sets how fast the low body reaches full level. Very short gives an instant punch. Longer softens the front and makes the kick rounder.">Attack</label>
+            <output>1.5 ms</output>
           </div>
-          <input id="body-attack" type="range" min="0" max="100" value="1">
+          <input id="body-attack" type="range" min="0" max="50" step="0.1" value="1.5">
         </div>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="body-decay" tabindex="0" data-help="Sets how long the sine body rings out. More produces a longer, boomier tail; less produces a shorter, tighter kick.">Decay</label>
-            <output>500 ms</output>
+            <label class="control-label" for="body-hold" tabindex="0" data-help="Holds the low body at full level after Attack, before Decay. Zero goes straight into Decay for a tight kick. More adds a steady low tone and more weight.">Hold</label>
+            <output>59.9 ms</output>
           </div>
-          <input id="body-decay" type="range" min="20" max="2000" value="500">
+          <input id="body-hold" type="range" min="0" max="1000" step="0.1" value="59.9">
         </div>
         <div class="control-row">
           <div class="control-head">
-            <span class="control-label" tabindex="0" data-help="Drag the square horizontally and vertically to bend the decay. Left or down fades sooner. Right or up keeps more level for longer. Double-click to reset both directions.">Curve</span>
+            <label class="control-label" for="body-decay" tabindex="0" data-help="Sets how long the low body rings out after Attack and Hold. Longer gives a boomy, sustained tail. Shorter gives a tight, punchy kick.">Decay</label>
+            <output>115.0 ms</output>
+          </div>
+          <input id="body-decay" type="range" min="20" max="2000" step="0.1" value="115">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <span class="control-label" tabindex="0" data-help="Drag the square to shape how the body decays. Left or down fades sooner for a tighter kick. Right or up keeps the body full for longer. Attack and Hold do not change. Double-click resets both directions.">Curve</span>
           </div>
           <div class="curve-wrap">
             <svg class="curve envelope-curve" id="body-curve" viewBox="0 0 48 48" tabindex="0" role="slider" aria-label="Sine amplitude decay curve shape" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-description="Drag in both directions. Arrow keys adjust each axis. Double-click or press Enter to reset both axes.">
@@ -152,69 +167,76 @@
       <div class="tab-panel" role="tabpanel" id="panel-click" aria-labelledby="tab-click" hidden>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="click-frequency" tabindex="0" data-help="Sets the center frequency of the noise band-pass filter. More produces a brighter, sharper click; less produces a darker, lower knock.">Click freq.</label>
+            <label class="control-label" for="click-frequency" tabindex="0" data-help="Sets the pitch of the noise click. Higher gives a bright, sharp click that cuts through. Lower gives a darker knock.">Click freq.</label>
             <output>3500 Hz</output>
           </div>
           <input id="click-frequency" type="range" min="300" max="10000" step="100" value="3500">
         </div>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="click-width" tabindex="0" data-help="Sets the width of the noise band around Click freq. More lets through a broader, noisier click; less produces a narrower, more focused click.">Click width</label>
-            <output>1 oct</output>
+            <label class="control-label" for="click-width" tabindex="0" data-help="Sets how wide the noise click sounds. Wider gives a noisier, looser smack. Narrower gives a focused, tight tick.">Click width</label>
+            <output>0.75 oct</output>
           </div>
-          <input id="click-width" type="range" min="0.25" max="4" step="0.25" value="1">
+          <input id="click-width" type="range" min="0.25" max="4" step="0.25" value="0.75">
         </div>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="click-level" tabindex="0" data-help="Sets the volume of the noise click. More makes the attack brighter and more obvious; less makes the kick smoother and more body-focused.">Click level</label>
-            <output>−32 dB</output>
+            <label class="control-label" for="click-level" tabindex="0" data-help="Sets how loud the noise click is. More gives a brighter, punchier attack. Less lets the low body come forward for a smoother kick.">Click level</label>
+            <output>−27.0 dB</output>
           </div>
-          <input id="click-level" type="range" min="-60" max="0" value="-32">
+          <input id="click-level" type="range" min="-60" max="0" step="0.1" value="-27">
         </div>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="click-attack" tabindex="0" data-help="Sets how quickly the noise click reaches full level. More gives a softer, slower onset; less gives an immediate, sharper click.">Attack</label>
-            <output>1 ms</output>
+            <label class="control-label" for="click-attack" tabindex="0" data-help="Sets how fast the noise click starts. Very short gives an instant, sharp snap. Longer gives a softer, slower click.">Attack</label>
+            <output>1.5 ms</output>
           </div>
-          <input id="click-attack" type="range" min="0" max="50" value="1">
+          <input id="click-attack" type="range" min="0" max="50" step="0.1" value="1.5">
         </div>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="click-decay" tabindex="0" data-help="Sets how long the noise click lasts. More creates a longer hiss or snap; less creates a very short tick.">Decay</label>
-            <output>25 ms</output>
+            <label class="control-label" for="click-decay" tabindex="0" data-help="Sets how long the noise click lasts. Longer gives a hissy tail or a loose smack. Shorter gives a short, tight tick.">Decay</label>
+            <output>28.0 ms</output>
           </div>
-          <input id="click-decay" type="range" min="1" max="250" value="25">
+          <input id="click-decay" type="range" min="1" max="250" step="0.1" value="28">
         </div>
       </div>
 
       <div class="tab-panel" role="tabpanel" id="panel-tone" aria-labelledby="tab-tone" hidden>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="drive" tabindex="0" data-help="At 0%, saturation is bypassed. Above 0%, applies tanh((body + click) × drive) ÷ tanh(drive), where drive = 1 + value ÷ 25. More adds harmonics, density, and aggression.">Drive</label>
-            <output>20%</output>
+            <label class="control-label" for="drive" tabindex="0" data-help="Adds saturation for more punch, grit, and density. 0% turns it off. Above 0%, applies tanh((body + click) × drive) ÷ tanh(drive), where drive = 1 + value ÷ 25. More pushes the kick forward and adds harmonics; less keeps it clean.">Drive</label>
+            <output>10%</output>
           </div>
-          <input id="drive" type="range" min="0" max="100" value="20">
+          <input id="drive" type="range" min="0" max="100" value="10">
         </div>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="eq-frequency" tabindex="0" data-help="Sets the center frequency of the bell EQ after Drive, from 20 to 1000 Hz. Lower values target the sub and body. Higher values target upper harmonics.">Band EQ</label>
-            <output>120 Hz</output>
+            <label class="control-label" for="phase" tabindex="0" data-help="Sets the start point of the sine cycle. 0° starts at zero. Other values shift where the low body hits against the click and can add punch or a small pop at the start.">Phase</label>
+            <output>0°</output>
           </div>
-          <input id="eq-frequency" type="range" min="20" max="1000" step="1" value="120">
+          <input id="phase" type="range" min="-180" max="180" value="0">
         </div>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="eq-q" tabindex="0" data-help="Sets the bell EQ width. Higher Q targets a narrower frequency band. Lower Q shapes a wider band.">Band Q</label>
+            <label class="control-label" for="mid-frequency" tabindex="0" data-help="Sets the frequency the mid cut works on, after Drive. Lower values cut mud and boxiness. Higher values cut upper-mid honk.">Mid freq.</label>
+            <output>250 Hz</output>
+          </div>
+          <input id="mid-frequency" type="range" min="100" max="1500" step="1" value="250">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="mid-gain" tabindex="0" data-help="Sets how deep the mid cut is. 0 dB turns the cut off. More negative cuts deeper, up to −12 dB. Use it to remove mud and make room for punch.">Mid gain</label>
+            <output>−10.0 dB</output>
+          </div>
+          <input id="mid-gain" type="range" min="-12" max="0" step="0.1" value="-10">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
+            <label class="control-label" for="mid-q" tabindex="0" data-help="Sets how narrow the mid cut is. Higher Q cuts a narrow spot. Lower Q cuts a wider band.">Q</label>
             <output>2</output>
           </div>
-          <input id="eq-q" type="range" min="0.1" max="10" step="0.1" value="2">
-        </div>
-        <div class="control-row">
-          <div class="control-head">
-            <label class="control-label" for="eq-gain" tabindex="0" data-help="Boosts or cuts the band around the Band EQ frequency after Drive. Positive values boost it, negative values cut it, and 0 dB bypasses the EQ.">Band gain</label>
-            <output>0 dB</output>
-          </div>
-          <input id="eq-gain" type="range" min="-6" max="6" step="0.1" value="0">
+          <input id="mid-q" type="range" min="0.1" max="10" step="0.1" value="2">
         </div>
       </div>
     </section>
@@ -227,21 +249,21 @@
       <div class="output-rows">
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="output" tabindex="0" data-help="Sets the final playback and export level in 0.1 dB steps. More is louder and may approach clipping; less gives more headroom.">Gain</label>
+            <label class="control-label" for="output" tabindex="0" data-help="Sets the final level for playback and export. More is louder and may clip. Less gives more headroom.">Gain</label>
             <output>0.0 dB</output>
           </div>
           <input id="output" type="range" min="-36" max="6" step="0.1" value="0">
         </div>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="length" tabindex="0" data-help="Sets the exact duration used for playback and the exported WAV. More keeps a longer tail; less ends the sound earlier.">Length</label>
-            <output>600 ms</output>
+            <label class="control-label" for="length" tabindex="0" data-help="Sets the exact length of the kick for playback and export. More keeps a longer tail, good for boomy or sustained kicks. Less cuts the tail sooner for a tighter kick. The default is 1/8 bar at the set BPM. Double-click resets it.">Length</label>
+            <output>222 ms</output>
           </div>
-          <input id="length" type="range" min="100" max="2000" value="600">
+          <input id="length" type="range" min="100" max="1000" value="222">
         </div>
         <div class="control-row">
           <div class="control-head">
-            <label class="control-label" for="fade-out" tabindex="0" data-help="Applies a linear fade at the end of Length. More gives a longer, smoother ending; less preserves more tail, while zero can end abruptly.">Fade out</label>
+            <label class="control-label" for="fade-out" tabindex="0" data-help="Fades the end of the kick to silence. More gives a smoother, softer ending. Less keeps more of the tail, and zero ends abruptly. The triangle at the end of the waveform shows the fade.">Fade out</label>
             <output>10 ms</output>
           </div>
           <input id="fade-out" type="range" min="0" max="200" value="10">

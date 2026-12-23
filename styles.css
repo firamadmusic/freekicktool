@@ -187,6 +187,12 @@ input[type="number"], input[type="text"] { -webkit-user-select: text; user-selec
 
 .waveform-line { fill: none; stroke: var(--plot-ink); stroke-width: 1.75; vector-effect: non-scaling-stroke; }
 .waveform-reference { fill: none; stroke: var(--plot-reference); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.waveform-marker { stroke: var(--plot-grid-major); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 2 3; stroke-opacity: 0.65; }
+.waveform-marker-beat { stroke-dasharray: 6 4; stroke-opacity: 0.9; }
+.waveform-fade { fill: var(--plot-grid-major); fill-opacity: 0.35; stroke: var(--plot-grid-major); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.waveform-after { stroke: none; }
+#waveform-view-label { font-family: "Inter", sans-serif; }
+.waveform-zero { stroke: var(--plot-grid-major); opacity: 1; stroke-dasharray: 4 4; }
 .spectrum-current { fill: none; stroke: var(--plot-ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .spectrum-peak { display: none; }
 .spectrum-reference { fill: none; stroke: var(--plot-reference); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
@@ -254,6 +260,10 @@ input[type="number"], input[type="text"] { -webkit-user-select: text; user-selec
 }
 
 .button-tonal:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--md-sys-color-secondary) 14%, transparent); }
+#load-reference:hover {
+  background: color-mix(in srgb, var(--md-sys-color-secondary) 18%, var(--md-sys-color-secondary-container));
+  box-shadow: none;
+}
 
 .button-outlined {
   background: transparent;
@@ -423,7 +433,7 @@ input[type="text"]:focus-visible {
   width: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid var(--md-sys-color-outline);
+  border: 1px dashed var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-corner-full);
   background: transparent;
   color: var(--md-sys-color-on-surface-variant);
@@ -434,10 +444,18 @@ input[type="text"]:focus-visible {
   cursor: pointer;
 }
 
-.slot[data-filled="true"] { border-color: var(--md-sys-color-primary); color: var(--md-sys-color-primary); }
+/* Has a preset, not active: solid primary outline on a light tint. */
+.slot[data-filled="true"] {
+  border-style: solid;
+  border-color: var(--md-sys-color-primary);
+  background: color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
+  color: var(--md-sys-color-primary);
+}
 
+/* Active: filled primary, also when the slot has no preset. */
 .slot[aria-pressed="true"] {
   background: var(--md-sys-color-primary);
+  border-style: solid;
   border-color: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
 }
@@ -449,6 +467,7 @@ input[type="text"]:focus-visible {
 }
 
 .preset-actions .button { height: 36px; padding: 0 14px; }
+.preset-actions .icon-button { width: 36px; height: 36px; }
 .preset-file { display: none; }
 
 /* Tabbed controls card */
@@ -577,6 +596,32 @@ input[type="text"]:focus-visible {
 
 .control-label:hover::after,
 .control-label:focus-visible::after { opacity: 1; visibility: visible; }
+
+[data-help]:not(.control-label) { position: relative; }
+[data-help]:not(.control-label)::after {
+  content: attr(data-help);
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 8px);
+  left: 0;
+  width: max-content;
+  max-width: 220px;
+  padding: 8px 10px;
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  font: var(--md-sys-typescale-body-small);
+  white-space: normal;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+}
+[data-help]:not(.control-label):hover::after,
+[data-help]:not(.control-label):focus-visible::after { opacity: 1; visibility: visible; }
+.preset-actions [data-help]::after,
+.reference-controls .chip[data-help]::after { left: auto; right: 0; }
 
 output {
   color: var(--md-sys-color-on-surface-variant);
@@ -757,8 +802,9 @@ input[type="range"]:active::-moz-range-thumb {
 
 /* Footer link */
 .guide-link {
-  margin: 0;
-  padding: var(--space-1) var(--space-1) var(--space-4);
+  align-self: flex-start;
+  margin: var(--space-1) 0 var(--space-4) var(--space-1);
+  padding: 0;
   color: #8ab4f8;
   font: var(--md-sys-typescale-label-large);
   text-decoration: underline;
