@@ -83,8 +83,8 @@ function generateSamples(parameters, sampleRate) {
   let highPassedNoise = 0;
   let bandPassedNoise = 0;
   const toneInput = new Float64Array(sampleCount);
-  let dryPeak = 0;
-  let drivenPeak = 0;
+  let dryEnergy = 0;
+  let drivenEnergy = 0;
 
   for (let i = 0; i < sampleCount; i += 1) {
     const t = i / sampleRate;
@@ -111,16 +111,16 @@ function generateSamples(parameters, sampleRate) {
     const mixed = body + click;
     if (tape) {
       const driven = tapeHack2Sample(tape, mixed);
-      dryPeak = Math.max(dryPeak, Math.abs(mixed));
-      drivenPeak = Math.max(drivenPeak, Math.abs(driven));
+      dryEnergy += mixed * mixed;
+      drivenEnergy += driven * driven;
       toneInput[i] = driven;
     } else {
       toneInput[i] = mixed;
     }
   }
 
-  // Match the driven peak to the dry peak so Drive does not change loudness.
-  const driveTrim = tape && drivenPeak > 1e-12 ? dryPeak / drivenPeak : 1;
+  // Match overall level (RMS) to the dry signal so Tape drive does not change loudness.
+  const driveTrim = tape && drivenEnergy > 1e-24 ? Math.sqrt(dryEnergy / drivenEnergy) : 1;
   for (let i = 0; i < sampleCount; i += 1) {
     const t = i / sampleRate;
     const fadeGain = fadeOut > 0 && t > fadeStart ? Math.max(0, (duration - t) / fadeOut) : 1;
@@ -143,17 +143,13 @@ function createTapeHack2(sampleRate, driveAmount) {
   const overallscale = sampleRate / 44100;
   let spacing = Math.floor(overallscale * 2);
   spacing = Math.max(2, Math.min(32, spacing));
-  const stages = [
-    { size: 32, threshold: 31 },
-    { size: 16, threshold: 15 },
-    { size: 8, threshold: 7 },
-    { size: 4, threshold: 3 },
-    { size: 2, threshold: 1 }
-  ].map(({ size, threshold }) => ({ size, threshold, avg: new Float64Array(size), post: new Float64Array(size) }));
+  // Active averaging stages: C++ uses a stage of `size` samples when spacing > size - 1.
+  const stages = [32, 16, 8, 4, 2]
+    .filter(size => spacing > size - 1)
+    .map(size => ({ size, avg: new Float64Array(size), post: new Float64Array(size) }));
   return {
     inputGain: 1 + driveAmount * 9 / 100,
     overallscale,
-    spacing,
     stages,
     avgPos: 0,
     lastDark: 0
@@ -161,10 +157,9 @@ function createTapeHack2(sampleRate, driveAmount) {
 }
 
 function tapeHack2Sample(tape, input) {
-  const driven = input < 1.18e-23 && input > -1.18e-23 ? 0 : input * tape.inputGain;
+  const driven = input * tape.inputGain;
   let dark = driven;
   for (const stage of tape.stages) {
-    if (tape.spacing <= stage.threshold) continue;
     stage.avg[tape.avgPos % stage.size] = dark;
     let sum = 0;
     for (let k = 0; k < stage.size; k += 1) sum += stage.avg[k];
@@ -191,7 +186,6 @@ function tapeHack2Sample(tape, input) {
 
   dark = shaped;
   for (const stage of tape.stages) {
-    if (tape.spacing <= stage.threshold) continue;
     stage.post[tape.avgPos % stage.size] = dark;
     let sum = 0;
     for (let k = 0; k < stage.size; k += 1) sum += stage.post[k];

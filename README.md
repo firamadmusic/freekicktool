@@ -111,7 +111,7 @@ End sets the sine’s destination note from C1 to B1. Start sets the starting pi
 
 The click starts as repeatable white noise. Click freq. and Click width set the cutoffs of a high-pass followed by a low-pass filter, producing a broad band-pass response. Its own Attack, exponential Decay, and Click level scale the filtered noise before it joins the sine body.
 
-Tape drive is a mono TapeHack2 stage on the sum of both sources. At 0%, it passes the signal through directly. Above 0%, it raises the input by `1 + Tape drive × 9 / 100` (1× to 10×), applies slew-driven smoothing filters and a sine-shaped saturator, then smooths again. The stage state resets at the start of each render, and the driven peak is scaled to match the dry peak so Tape drive does not change loudness. Higher Tape drive adds harmonics and softens sharp highs. Phase shifts the sine start point after Tape drive, from −180° to +180°.
+Tape drive is a mono TapeHack2 stage on the sum of both sources. At 0%, it passes the signal through directly. Above 0%, it raises the input by `1 + Tape drive × 9 / 100` (1× to 10×), applies slew-driven smoothing filters and a sine-shaped saturator, then smooths again. The stage state resets at the start of each render, and the driven overall level (RMS) is scaled to match the dry signal so Tape drive does not change loudness. Higher Tape drive adds harmonics and softens sharp highs. Phase shifts the sine start point after Tape drive, from −180° to +180°.
 
 A cut-only bell EQ follows Tape drive and Phase. Mid freq. chooses its center frequency from 100 to 1,500 Hz, Q sets its width, and Mid gain cuts from 0 to −12 dB. Mid gain at 0 dB bypasses the EQ.
 

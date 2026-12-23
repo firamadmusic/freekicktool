@@ -1,5 +1,5 @@
-import { defaults } from './parameters.js?v=3';
-import { frequency, noteLabel, curveScale, curveExponent, envelopeFall } from './audio-engine.js?v=3';
+import { defaults } from './parameters.js?v=4';
+import { frequency, noteLabel, curveScale, curveExponent, envelopeFall } from './audio-engine.js?v=4';
 
 // DOM, layout, control interactions, and SVG presentation only.
 export function createUI(actions) {
