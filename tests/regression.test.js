@@ -178,8 +178,15 @@ test('presets require the current parameter set and four-slot banks', () => {
 test('index.html ranges match the parameter contract and load the live modules', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /<title>FreeKickTool<\/title>/);
-  assert.match(html, /<script type="module" src="\.\/js\/main\.js"><\/script>/);
+  assert.match(html, /<script type="module" src="\.\/js\/main\.js(?:\?v=\d+)?"><\/script>/);
+  for (const file of ['main.js', 'app.js', 'ui.js']) {
+    const source = readFileSync(new URL('../js/' + file, import.meta.url), 'utf8');
+    const specifiers = [...source.matchAll(/from '([^']+)'/g)].map(match => match[1]);
+    assert.ok(specifiers.length > 0, file);
+    assert.ok(specifiers.every(specifier => /\?v=\d+$/.test(specifier)), file + ' imports use a cache-busting version');
+  }
   assert.ok(!html.includes('v3 mockup'));
+  assert.ok(!/js\/v3/i.test(html), 'index.html does not load js/v3');
   for (const [tag] of html.matchAll(/<input[^>]*type="range"[^>]*>/g)) {
     const attributes = Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(match => [match[1], match[2]]));
     const name = attributes.id.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
