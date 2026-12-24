@@ -175,16 +175,16 @@
         <div class="control-row">
           <div class="control-head">
             <label class="control-label" for="click-level" tabindex="0" data-help="Sets how loud the noise click is before it goes into the noise filter. More gives a brighter, punchier attack. Less lets the low body come forward for a smoother kick.">Click gain</label>
-            <output>−27.0 dB</output>
+            <output>−48.0 dB</output>
           </div>
-          <input id="click-level" type="range" min="-60" max="0" step="0.1" value="-27">
+          <input id="click-level" type="range" min="-60" max="0" step="0.1" value="-48">
         </div>
         <div class="control-row">
           <div class="control-head">
             <label class="control-label" for="click-width" tabindex="0" data-help="Sets how wide the noise click sounds. Wider gives a noisier, looser smack. Narrower gives a focused, tight tick.">Click width</label>
-            <output>0.75 oct</output>
+            <output>0.5 oct</output>
           </div>
-          <input id="click-width" type="range" min="0.25" max="4" step="0.25" value="0.75">
+          <input id="click-width" type="range" min="0.25" max="4" step="0.25" value="0.5">
         </div>
         <div class="control-row">
           <div class="control-head">
@@ -206,9 +206,9 @@
         <div class="control-row">
           <div class="control-head">
             <label class="control-label" for="drive" tabindex="0" data-help="Adds tape-style drive for more punch, grit, and warmth, based on the Airwindows TapeHack2 algorithm. 0% turns it off. Above 0%, raises the level into a sine-shaped saturator with short smoothing filters that soften sharp highs. More pushes the kick harder and dulls the top end; less keeps it clean. The overall level is matched to the dry signal.">Tape drive</label>
-            <output>0%</output>
+            <output>1%</output>
           </div>
-          <input id="drive" type="range" min="0" max="100" value="0">
+          <input id="drive" type="range" min="0" max="100" value="1">
         </div>
         <div class="control-row">
           <div class="control-head">
@@ -227,9 +227,9 @@
         <div class="control-row">
           <div class="control-head">
             <label class="control-label" for="mid-gain" tabindex="0" data-help="Sets how deep the mid cut is. 0 dB turns the cut off. More negative cuts deeper, up to −12 dB. Use it to remove mud and make room for punch.">Mid gain</label>
-            <output>−10.0 dB</output>
+            <output>−2.0 dB</output>
           </div>
-          <input id="mid-gain" type="range" min="-12" max="0" step="0.1" value="-10">
+          <input id="mid-gain" type="range" min="-12" max="0" step="0.1" value="-2">
         </div>
         <div class="control-row">
           <div class="control-head">
@@ -277,6 +277,6 @@
     <a class="guide-link" href="readme.html" target="_blank" rel="noopener noreferrer">readme</a>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="./js/main.js?v=10"></script>
+  <script type="module" src="./js/main.js?v=11"></script>
 </body>
 </html>

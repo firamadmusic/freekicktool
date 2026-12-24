@@ -70,13 +70,13 @@ export const parameterDefinitions = {
     "min": 0.25,
     "max": 4,
     "step": 0.25,
-    "default": 0.75
+    "default": 0.5
   },
   "clickLevel": {
     "min": -60,
     "max": 0,
     "step": 0.1,
-    "default": -27
+    "default": -48
   },
   "clickAttack": {
     "min": 0,
@@ -94,7 +94,7 @@ export const parameterDefinitions = {
     "min": 0,
     "max": 100,
     "step": 1,
-    "default": 0
+    "default": 1
   },
   "phase": {
     "min": -180,
@@ -112,7 +112,7 @@ export const parameterDefinitions = {
     "min": -12,
     "max": 0,
     "step": 0.1,
-    "default": -10
+    "default": -2
   },
   "midQ": {
     "min": 0.1,

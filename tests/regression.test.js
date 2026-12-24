@@ -79,7 +79,7 @@ test('v3 Length defaults to 1/8 bar at the set BPM', () => {
 test('v3 mockup sound defaults match the requested values', () => {
   const expected = {
     start: 175.4, pitchTime: 45, bodyAttack: 1.5, bodyHold: 59.9, bodyDecay: 115,
-    clickWidth: 0.75, clickLevel: -27, clickAttack: 1.5, clickDecay: 28, midFrequency: 250, midGain: -10
+    clickWidth: 0.5, clickLevel: -48, clickAttack: 1.5, clickDecay: 28, midFrequency: 250, midGain: -2, drive: 1
   };
   for (const [name, value] of Object.entries(expected)) assert.equal(defaults[name], value, name);
   assert.equal(defaults.end, 28, 'E1');
@@ -90,9 +90,9 @@ test('v3 mockup sound defaults match the requested values', () => {
   assert.match(css, /\.waveform-marker-beat \{[^}]*dasharray: 6 4;/);
 });
 
-test('v3 Start max is 500 Hz and Drive defaults to 0%', () => {
+test('v3 Start max is 500 Hz and Drive defaults to 1%', () => {
   assert.equal(parameterDefinitions.start.max, 500);
-  assert.equal(parameterDefinitions.drive.default, 0);
+  assert.equal(parameterDefinitions.drive.default, 1);
   const normalized = normalizePreset({ ...soundDefaults(), start: 2000, drive: 250 });
   assert.equal(normalized.start, 500);
   assert.equal(normalized.drive, 100);
