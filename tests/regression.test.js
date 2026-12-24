@@ -50,7 +50,7 @@ test('v3 mockup waveform includes the Fade out triangle shape', () => {
   assert.match(html, /<polygon class="waveform-fade" id="waveform-fade" points=""><\/polygon>/);
 });
 
-test('v3 sine pitch Time, Hold, Decay, and Click level, Attack, Decay use 0.1 steps', () => {
+test('v3 sine pitch Time, Hold, Decay, and Click gain, Attack, Decay use 0.1 steps', () => {
   for (const name of ['pitchTime', 'bodyHold', 'bodyDecay', 'clickLevel', 'clickAttack', 'clickDecay']) {
     assert.equal(parameterDefinitions[name].step, 0.1, name);
     const value = normalizePreset({ ...soundDefaults(), [name]: parameters_defaults_min(name) })[name];

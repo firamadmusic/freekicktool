@@ -117,7 +117,8 @@ function generateSamples(parameters, sampleRate) {
     const body = Math.sin(phase + phaseOffset) * bodyEnvelope;
 
     seed = (seed * 16807) % 2147483647;
-    const noiseValue = (seed / 2147483647) * 2 - 1;
+    // Click gain scales the white noise before the filters.
+    const noiseValue = ((seed / 2147483647) * 2 - 1) * clickGain;
     let bandPassedNoise = highPass.b0 * noiseValue + hpState1;
     hpState1 = highPass.b1 * noiseValue - highPass.a1 * bandPassedNoise + hpState2;
     hpState2 = highPass.b2 * noiseValue - highPass.a2 * bandPassedNoise;
@@ -130,7 +131,7 @@ function generateSamples(parameters, sampleRate) {
     const clickRise = clickAttack > 0 && t < clickAttack ? t / clickAttack : 1;
     const clickTime = Math.max(0, t - clickAttack);
     const clickEnvelope = clickRise * Math.exp(-6 * clickTime / clickDecay);
-    const click = bandPassedNoise * 2 * clickGain * clickEnvelope;
+    const click = bandPassedNoise * 2 * clickEnvelope;
 
     const mixed = body + click;
     if (tape) {

@@ -174,17 +174,17 @@
         </div>
         <div class="control-row">
           <div class="control-head">
+            <label class="control-label" for="click-level" tabindex="0" data-help="Sets how loud the noise click is before it goes into the noise filter. More gives a brighter, punchier attack. Less lets the low body come forward for a smoother kick.">Click gain</label>
+            <output>−27.0 dB</output>
+          </div>
+          <input id="click-level" type="range" min="-60" max="0" step="0.1" value="-27">
+        </div>
+        <div class="control-row">
+          <div class="control-head">
             <label class="control-label" for="click-width" tabindex="0" data-help="Sets how wide the noise click sounds. Wider gives a noisier, looser smack. Narrower gives a focused, tight tick.">Click width</label>
             <output>0.75 oct</output>
           </div>
           <input id="click-width" type="range" min="0.25" max="4" step="0.25" value="0.75">
-        </div>
-        <div class="control-row">
-          <div class="control-head">
-            <label class="control-label" for="click-level" tabindex="0" data-help="Sets how loud the noise click is. More gives a brighter, punchier attack. Less lets the low body come forward for a smoother kick.">Click level</label>
-            <output>−27.0 dB</output>
-          </div>
-          <input id="click-level" type="range" min="-60" max="0" step="0.1" value="-27">
         </div>
         <div class="control-row">
           <div class="control-head">
@@ -276,6 +276,6 @@
 
     <a class="guide-link" href="readme.html" target="_blank" rel="noopener noreferrer">readme</a>
   </main>
-  <script type="module" src="./js/main.js?v=8"></script>
+  <script type="module" src="./js/main.js?v=9"></script>
 </body>
 </html>

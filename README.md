@@ -51,7 +51,7 @@ With Node.js 18 or later installed, run `npm test`. No `npm install` is needed. 
 ## Using the instrument
 
 - Use the Sine pitch env. tab to set Start, Time, End, and the pitch Curve. Start is in Hz and cannot go below End. Start at End holds one steady pitch. End uses − and + buttons from C1 to B1. Double-click Start to reset it to two octaves above End. Double-click Time to reset it.
-- Use the Sine amplitude env. tab to set Attack, Hold, Decay, and the body Curve. Use the Noise amplitude env. tab to set Click freq., Click width, Click level, Attack, and Decay.
+- Use the Sine amplitude env. tab to set Attack, Hold, Decay, and the body Curve. Use the Noise amplitude env. tab to set Click freq., Click gain, Click width, Attack, and Decay.
 - Use the Shape tab to set Tape drive (algorithm ported from Airwindows TapeHack2), Phase below Tape drive, and a cut-only mid EQ with Mid freq., Mid gain, and Q. Tape drive at 0% bypasses the tape-style drive stage. Mid gain at 0 dB bypasses the EQ. Phase turns from −180° to +180°.
 - Use the waveform view button before FKT to cycle the waveform zoom through 1/4, 1/8, and 1/16 of a bar at the set BPM. Length does not change the zoom. The view is greyed after Fade out. Dashed lines mark each 1/4 bar and dotted lines mark each 1/16 bar.
 - Audition the generated kick with Play or F when the page has focus. Press R to play a loaded reference kick. F and R also work while a slider is focused, but are disabled while typing in a value editor or BPM field. BPM defaults to 135 and ranges from 30 to 300. Loop repeats generated hits once per beat.
@@ -79,6 +79,8 @@ Start Hz + Pitch Time + Pitch Curve + End note
                                             |
 White noise                                 |
     |                                       |
+Click gain                                  |
+    |                                       |
 High-pass filter                            |
     |                                       |
 Low-pass filter                             |
@@ -86,8 +88,6 @@ Click freq. + Click width                    |
     |                                       |
 Noise amplitude envelope                    |
 Attack + Decay                              |
-    |                                       |
-Click level                                 |
     |                                       |
     +-------------------------------------> Sum
                                             |
@@ -109,7 +109,7 @@ Click level                                 |
 
 End sets the sine’s destination note from C1 to B1. Start sets the starting pitch in hertz and is held at or above End. A Start at End gives no sweep. Time and the two-axis pitch Curve shape the fall from Start to End. The sine amplitude envelope supplies a linear Attack, a full-level Hold, and the shaped Decay. The body Curve changes the decay shape.
 
-The click starts as repeatable white noise. Click freq. and Click width set the cutoffs of a 12 dB/oct high-pass followed by a 24 dB/oct low-pass filter, producing a broad band-pass response. Its own Attack, exponential Decay, and Click level scale the filtered noise before it joins the sine body.
+The click starts as repeatable white noise. Click gain scales the noise before the filter. Click freq. and Click width set the cutoffs of a 12 dB/oct high-pass followed by a 24 dB/oct low-pass filter, producing a broad band-pass response. Its own Attack and exponential Decay shape the filtered noise before it joins the sine body.
 
 Tape drive is a mono port of the Airwindows TapeHack2 algorithm by Chris Johnson (Airwindows) on the sum of both sources. At 0%, it passes the signal through directly. Above 0%, it maps Tape drive 1–100% to TapeHack2 input 0.1–0.99, so the input gain runs from 1× at 1% to 9.9× at 100%: `1 + (Tape drive − 1) × 8.9 / 99`. It applies slew-driven smoothing filters and a sine-shaped saturator, then smooths again. The stage state resets at the start of each render, and the driven overall level (RMS) is scaled to match the dry signal so Tape drive does not change loudness. Higher Tape drive adds harmonics and softens sharp highs. Phase shifts the sine start point after Tape drive, from −180° to +180°.
 
