@@ -59,7 +59,7 @@
         <button class="button button-filled play-button" id="play" type="button" aria-keyshortcuts="F" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></button>
         <label class="bpm-field" for="bpm"><span class="control-label" tabindex="0" data-help="Sets the bar tempo and loop speed. Higher is faster and leaves less time between kicks; lower is slower. The waveform shows a dashed line each 1/4 bar and a dotted line each 1/16 bar.">BPM</span><input id="bpm" type="number" min="30" max="300" value="135" inputmode="numeric"></label>
         <button class="icon-button" id="loop" type="button" aria-label="Loop at BPM" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"></path></svg></button>
-        <button class="icon-button" id="reset" type="button" aria-label="Reset"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"></path></svg></button>
+        <button class="icon-button" id="reset" type="button" aria-label="Reset to default" data-help="Sets every control back to its default value and stops playback and the loop. Presets in the slots are kept."><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"></path></svg></button>
       </div>
 
       <section class="preset-bank" aria-label="Preset bank">
@@ -276,6 +276,7 @@
 
     <a class="guide-link" href="readme.html" target="_blank" rel="noopener noreferrer">readme</a>
   </main>
-  <script type="module" src="./js/main.js?v=9"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="./js/main.js?v=10"></script>
 </body>
 </html>

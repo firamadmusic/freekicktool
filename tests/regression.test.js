@@ -340,8 +340,34 @@ test('app stores presets under the live key, bounces with the End note, and rest
   const restored = appHarness({ saved });
   assert.deepEqual(restored.state.parameters, custom);
   actions.exportPresets();
-  assert.equal(state.alerts.length, 0);
+  assert.ok(state.alerts.includes('Preset bank exported.'));
   assert.deepEqual(JSON.parse(state.downloads[1].contents).slots.length, 4);
+});
+
+test('Play stops the loop, and user actions show a notification', async () => {
+  const { actions, state } = appHarness();
+  await actions.toggleLoop();
+  assert.equal(state.loop, true);
+  assert.equal(state.plays, 1);
+  await actions.play();
+  assert.equal(state.loop, false);
+  assert.equal(state.plays, 2);
+  actions.change({ ...soundDefaults(), end: 33 });
+  actions.savePreset();
+  assert.equal(state.alerts.at(-1), 'Preset saved to slot 1.');
+  actions.reset();
+  assert.equal(state.alerts.at(-1), 'All controls reset to default.');
+  actions.selectPreset(0);
+  actions.loadPreset();
+  assert.equal(state.alerts.at(-1), 'Preset 1 loaded.');
+  actions.clearPreset();
+  assert.equal(state.alerts.at(-1), 'Preset 1 cleared.');
+  actions.exportPresets();
+  assert.equal(state.alerts.at(-1), 'Preset bank exported.');
+  await actions.importPresets({ text: async () => JSON.stringify({ version: 1, slots: [soundDefaults(), null, null, null] }) });
+  assert.equal(state.alerts.at(-1), 'Preset bank imported.');
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="reset"[^>]*data-help="Sets every control back/);
 });
 
 test('normalize reference boosts the peak to 0 dB and updates the shown reference', async () => {

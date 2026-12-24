@@ -1,5 +1,5 @@
-import { defaults } from './parameters.js?v=8';
-import { frequency, noteLabel, curveScale, curveExponent, envelopeFall } from './audio-engine.js?v=8';
+import { defaults } from './parameters.js?v=9';
+import { frequency, noteLabel, curveScale, curveExponent, envelopeFall } from './audio-engine.js?v=9';
 
 // DOM, layout, control interactions, and SVG presentation only.
 export function createUI(actions) {
@@ -54,6 +54,8 @@ export function createUI(actions) {
   const exportPresetsButton = document.getElementById('export-presets');
   const importPresetsButton = document.getElementById('import-presets');
   const presetFileInput = document.getElementById('preset-file');
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
   const loadReferenceButton = document.getElementById('load-reference');
   const playReferenceButton = document.getElementById('play-reference');
   const normalizeReferenceButton = document.getElementById('normalize-reference');
@@ -647,7 +649,17 @@ export function createUI(actions) {
       loadReferenceButton.disabled = loading;
       loadReferenceButton.textContent = loading ? 'Loading…' : 'Load reference';
     },
-    notify: message => window.alert(message),
+    notify: message => {
+      if (!toast) return;
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.hidden = false;
+      requestAnimationFrame(() => toast.classList.add('show'));
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 200);
+      }, 2600);
+    },
     download
   };
 }

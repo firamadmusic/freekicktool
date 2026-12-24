@@ -1,6 +1,6 @@
-import { createUI } from './ui.js?v=8';
-import { defaults, parameterDefinitions, presetStorageKey, normalizePresetBank } from './parameters.js?v=8';
-import { AudioEngine, generateSamples, frequency, detectFundamentalFrequency, analyzeReferenceSpectrum, encodeWav24, noteLabel, normalizeReference } from './audio-engine.js?v=8';
+import { createUI } from './ui.js?v=9';
+import { defaults, parameterDefinitions, presetStorageKey, normalizePresetBank } from './parameters.js?v=9';
+import { AudioEngine, generateSamples, frequency, detectFundamentalFrequency, analyzeReferenceSpectrum, encodeWav24, noteLabel, normalizeReference } from './audio-engine.js?v=9';
 
 // Coordinates state and workflows; the UI and audio engine communicate through this layer.
 export function createApplication({
@@ -31,7 +31,10 @@ export function createApplication({
     loadPreset,
     savePreset,
     clearPreset,
-    exportPresets: () => ui.download(JSON.stringify(bank, null, 2), 'application/json', 'FreeKickTool_presets.json'),
+    exportPresets: () => {
+      ui.download(JSON.stringify(bank, null, 2), 'application/json', 'FreeKickTool_presets.json');
+      ui.notify('Preset bank exported.');
+    },
     importPresets,
     loadReference,
     toggleReferenceNormalize,
@@ -78,18 +81,21 @@ export function createApplication({
     if (!bank.slots[selectedSlot]) return;
     parameters = { ...bank.slots[selectedSlot] };
     render();
+    ui.notify(`Preset ${selectedSlot + 1} loaded.`);
   }
 
   function savePreset() {
     bank.slots[selectedSlot] = { ...parameters };
     persistBank();
     refreshPresets();
+    ui.notify(`Preset saved to slot ${selectedSlot + 1}.`);
   }
 
   function clearPreset() {
     bank.slots[selectedSlot] = null;
     persistBank();
     refreshPresets();
+    ui.notify(`Preset ${selectedSlot + 1} cleared.`);
   }
 
   async function importPresets(file) {
@@ -99,6 +105,7 @@ export function createApplication({
       selectedSlot = Math.max(0, bank.slots.findIndex(preset => preset !== null));
       persistBank();
       selectPreset(selectedSlot);
+      ui.notify('Preset bank imported.');
     } catch (error) {
       ui.notify(error.message || 'The preset file could not be imported.');
     }
@@ -171,20 +178,28 @@ export function createApplication({
     if (!loopEnabled) return;
     loopTimer = setTimeout(async () => {
       await playKick();
-      scheduleLoop();
+      if (loopEnabled) scheduleLoop();
     }, 60000 / bpm);
   }
 
+  // Play stops the loop first, then plays one kick.
   async function triggerPlay() {
+    if (loopEnabled) {
+      loopEnabled = false;
+      ui.setLoop(false);
+      clearLoopTimer();
+    }
     await playKick();
-    if (loopEnabled) scheduleLoop();
   }
 
   async function setLoopEnabled(enabled) {
     loopEnabled = enabled;
     ui.setLoop(enabled);
     clearLoopTimer();
-    if (enabled) await triggerPlay();
+    if (enabled) {
+      await playKick();
+      if (loopEnabled) scheduleLoop();
+    }
   }
 
   function reset() {
@@ -195,6 +210,7 @@ export function createApplication({
     ui.resetPeaks();
     parameters = Object.fromEntries(Object.keys(parameterDefinitions).map(name => [name, defaults[name]]));
     render();
+    ui.notify('All controls reset to default.');
   }
 
   function wavTimestamp(date) {
