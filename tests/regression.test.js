@@ -90,9 +90,9 @@ test('v3 mockup sound defaults match the requested values', () => {
   assert.match(css, /\.waveform-marker-beat \{[^}]*dasharray: 6 4;/);
 });
 
-test('v3 Start max is 500 Hz and Drive defaults to 10%', () => {
+test('v3 Start max is 500 Hz and Drive defaults to 0%', () => {
   assert.equal(parameterDefinitions.start.max, 500);
-  assert.equal(parameterDefinitions.drive.default, 10);
+  assert.equal(parameterDefinitions.drive.default, 0);
   const normalized = normalizePreset({ ...soundDefaults(), start: 2000, drive: 250 });
   assert.equal(normalized.start, 500);
   assert.equal(normalized.drive, 100);

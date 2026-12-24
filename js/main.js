@@ -1,3 +1,3 @@
-import { createApplication } from './app.js?v=5';
+import { createApplication } from './app.js?v=7';
 
 createApplication();

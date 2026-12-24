@@ -40,6 +40,22 @@ function bellEqCoefficients(sampleRate, centerFrequency, q, gainDb) {
   };
 }
 
+function biquadCoefficients(sampleRate, cutoff, kind, q) {
+  const hz = Math.min(cutoff, sampleRate * 0.45);
+  const omega = 2 * Math.PI * hz / sampleRate;
+  const alpha = Math.sin(omega) / (2 * q);
+  const cosine = Math.cos(omega);
+  const a0 = 1 + alpha;
+  const edge = kind === 'highpass' ? (1 + cosine) / 2 : (1 - cosine) / 2;
+  return {
+    b0: edge / a0,
+    b1: -2 * cosine / a0,
+    b2: edge / a0,
+    a1: -2 * cosine / a0,
+    a2: (1 - alpha) / a0
+  };
+}
+
 function generateSamples(parameters, sampleRate) {
   const duration = parameters.length / 1000;
   const sampleCount = Math.max(1, Math.ceil(sampleRate * duration));
@@ -72,16 +88,18 @@ function generateSamples(parameters, sampleRate) {
   const widthRatio = Math.pow(2, clickWidth / 2);
   const highPassCutoff = Math.max(20, clickFrequency / widthRatio);
   const lowPassCutoff = Math.min(sampleRate * 0.45, clickFrequency * widthRatio);
-  const samplePeriod = 1 / sampleRate;
-  const highPassRC = 1 / (Math.PI * 2 * highPassCutoff);
-  const lowPassRC = 1 / (Math.PI * 2 * lowPassCutoff);
-  const highPassAlpha = highPassRC / (highPassRC + samplePeriod);
-  const lowPassAlpha = samplePeriod / (lowPassRC + samplePeriod);
+  // 12 dB/oct high-pass (2nd order Butterworth), then 24 dB/oct low-pass (4th order Butterworth).
+  const highPass = biquadCoefficients(sampleRate, highPassCutoff, 'highpass', Math.SQRT1_2);
+  const lowPassA = biquadCoefficients(sampleRate, lowPassCutoff, 'lowpass', 0.54119610);
+  const lowPassB = biquadCoefficients(sampleRate, lowPassCutoff, 'lowpass', 1.30656296);
   let phase = 0;
   let seed = 19;
-  let previousNoise = 0;
-  let highPassedNoise = 0;
-  let bandPassedNoise = 0;
+  let hpState1 = 0;
+  let hpState2 = 0;
+  let lpAState1 = 0;
+  let lpAState2 = 0;
+  let lpBState1 = 0;
+  let lpBState2 = 0;
   const toneInput = new Float64Array(sampleCount);
   let dryEnergy = 0;
   let drivenEnergy = 0;
@@ -100,9 +118,15 @@ function generateSamples(parameters, sampleRate) {
 
     seed = (seed * 16807) % 2147483647;
     const noiseValue = (seed / 2147483647) * 2 - 1;
-    highPassedNoise = highPassAlpha * (highPassedNoise + noiseValue - previousNoise);
-    previousNoise = noiseValue;
-    bandPassedNoise += lowPassAlpha * (highPassedNoise - bandPassedNoise);
+    let bandPassedNoise = highPass.b0 * noiseValue + hpState1;
+    hpState1 = highPass.b1 * noiseValue - highPass.a1 * bandPassedNoise + hpState2;
+    hpState2 = highPass.b2 * noiseValue - highPass.a2 * bandPassedNoise;
+    let highPassedNoise = lowPassA.b0 * bandPassedNoise + lpAState1;
+    lpAState1 = lowPassA.b1 * bandPassedNoise - lowPassA.a1 * highPassedNoise + lpAState2;
+    lpAState2 = lowPassA.b2 * bandPassedNoise - lowPassA.a2 * highPassedNoise;
+    bandPassedNoise = lowPassB.b0 * highPassedNoise + lpBState1;
+    lpBState1 = lowPassB.b1 * highPassedNoise - lowPassB.a1 * bandPassedNoise + lpBState2;
+    lpBState2 = lowPassB.b2 * highPassedNoise - lowPassB.a2 * bandPassedNoise;
     const clickRise = clickAttack > 0 && t < clickAttack ? t / clickAttack : 1;
     const clickTime = Math.max(0, t - clickAttack);
     const clickEnvelope = clickRise * Math.exp(-6 * clickTime / clickDecay);

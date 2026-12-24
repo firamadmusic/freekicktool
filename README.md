@@ -109,7 +109,7 @@ Click level                                 |
 
 End sets the sine’s destination note from C1 to B1. Start sets the starting pitch in hertz and is held at or above End. A Start at End gives no sweep. Time and the two-axis pitch Curve shape the fall from Start to End. The sine amplitude envelope supplies a linear Attack, a full-level Hold, and the shaped Decay. The body Curve changes the decay shape.
 
-The click starts as repeatable white noise. Click freq. and Click width set the cutoffs of a high-pass followed by a low-pass filter, producing a broad band-pass response. Its own Attack, exponential Decay, and Click level scale the filtered noise before it joins the sine body.
+The click starts as repeatable white noise. Click freq. and Click width set the cutoffs of a 12 dB/oct high-pass followed by a 24 dB/oct low-pass filter, producing a broad band-pass response. Its own Attack, exponential Decay, and Click level scale the filtered noise before it joins the sine body.
 
 Tape drive is a mono port of the Airwindows TapeHack2 algorithm by Chris Johnson (Airwindows) on the sum of both sources. At 0%, it passes the signal through directly. Above 0%, it maps Tape drive 1–100% to TapeHack2 input 0.1–0.99, so the input gain runs from 1× at 1% to 9.9× at 100%: `1 + (Tape drive − 1) × 8.9 / 99`. It applies slew-driven smoothing filters and a sine-shaped saturator, then smooths again. The stage state resets at the start of each render, and the driven overall level (RMS) is scaled to match the dry signal so Tape drive does not change loudness. Higher Tape drive adds harmonics and softens sharp highs. Phase shifts the sine start point after Tape drive, from −180° to +180°.
 
